@@ -1,0 +1,17 @@
+{
+  "functions": {
+    "api/[...route].mjs": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/v1/:path*",
+      "destination": "/api/v1/:path*"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    }
+  ]
+}

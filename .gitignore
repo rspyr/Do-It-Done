@@ -1,0 +1,28 @@
+.DS_Store
+
+# Xcode user and build output
+build/
+DerivedData/
+*.xcarchive/
+*.ipa
+*.dSYM/
+xcuserdata/
+*.xcuserstate
+
+# Local generated analysis and screenshots
+tmp/
+output/
+
+# Large local product-research media
+Do It App.MP4
+
+# Backend dependencies, local data, and secrets
+Backend/node_modules/
+Backend/.vercel/
+Backend/.env*.local
+Backend/data/store.json
+npm-debug.log*
+
+# Misc local files
+*.swp
+*.swo
