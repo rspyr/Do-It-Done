@@ -8,14 +8,14 @@
 - Main bundle ID: com.aaronmakhoffman.doitdone
 - Widget bundle ID: com.aaronmakhoffman.doitdone.widget
 - Version: 0.1.0
-- Latest uploaded App Store Connect build: 10
-- Latest App Store Connect build ID: 49291e1a-8114-492b-9b1e-de31c36032a6
+- Latest uploaded App Store Connect build: 11
+- Latest App Store Connect build ID: fce440ba-7521-48fc-9994-6f044f9b65bb
 - Latest uploaded processing state: VALID
-- Build 10 upload status: uploaded and attached to TestFlight groups on 2026-06-23
-- TestFlight groups: Internal Testers, Beta Testers
+- Build 11 upload status: valid and available to Internal Testers on 2026-11-01; expires January 30, 2027.
+- TestFlight groups: Internal Testers (build 11); the existing empty Beta Testers group is preserved.
 - Team ID: KKG4DK653S
 - Backend URL for production builds: https://api.doitdone.app
-- Ready-to-upload IPA: `build/DoItDone-AppleCapabilityRefresh-Export/Do It Done.ipa`
+- Ready-to-upload IPA: `~/.codex/testflight-renewal/releases/do-it-done-11/export/Do It Done.ipa`
 
 ## Already Configured
 
@@ -48,3 +48,11 @@ asc builds upload \
 ## Apple Watch Note
 
 Apple Watch support is not a permission toggle. It requires a separate watchOS app target, its own bundle ID/profile, and a watch-specific UI. The project currently has the iOS app, WidgetKit extension, Lock Screen widget families, and Action Button shortcut hooks ready; the Watch app should be added as the next native surface once the core TestFlight app is live.
+
+## November 1, 2026 continuity renewal
+
+Build 11 preserves the previously shipped build-10 behavior and changes only the build number. The saved June source fixes were reconciled against the Apple build-8/9/10 release notes, preserved as commit `3822618`, and the renewal source is `8d01365547f43c5f531cdba359b28d40c66619ea`.
+
+Verified signed Release archive/export, strict signature, synchronized app/widget build numbers, Apple sign-in, associated domains, App Groups, and a fresh iMac Release-simulator launch. The first-launch AlarmKit permission sheet appeared normally. Real-device Apple login and hardware alarm delivery were not exercised during this renewal; there are no unit-test targets in this project.
+
+App Store Connect build ID: `fce440ba-7521-48fc-9994-6f044f9b65bb`. The enrolled internal tester group is in beta testing. No external beta review was requested for the currently empty, non-public external group. The daily account-wide renewal task tracks actual tester groups and starts replacement builds 30 days before expiry.
