@@ -8,7 +8,7 @@ settings:
     SWIFT_VERSION: "5.0"
     IPHONEOS_DEPLOYMENT_TARGET: "18.0"
     MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "6"
+    CURRENT_PROJECT_VERSION: "10"
 targets:
   DoIt:
     type: application
@@ -26,6 +26,7 @@ targets:
         CODE_SIGN_ENTITLEMENTS: DoIt/DoIt.entitlements
         DEVELOPMENT_TEAM: KKG4DK653S
         INFOPLIST_KEY_CFBundleDisplayName: "Do It Done"
+        INFOPLIST_KEY_NSAlarmKitUsageDescription: "Do It Done schedules urgent reminders as alarms when you choose alarm-style delivery."
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "Do It Done can listen while you dictate a reminder or routine."
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Do It Done uses speech recognition to turn your voice into reminders."
         INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "Do It Done can sync reminders into a calendar you choose."
@@ -55,6 +56,7 @@ targets:
             CFBundleURLSchemes:
               - doitdone
               - doit
+        NSAlarmKitUsageDescription: "Do It Done schedules urgent reminders as alarms when you choose alarm-style delivery."
         NSUserNotificationsUsageDescription: "Do It Done sends reminder notifications at the times you choose."
         ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations:

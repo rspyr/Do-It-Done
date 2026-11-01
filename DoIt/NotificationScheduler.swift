@@ -9,7 +9,7 @@ final class NotificationPresentationDelegate: NSObject, UNUserNotificationCenter
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler([.banner, .sound, .badge])
+        completionHandler([.banner, .list, .sound, .badge])
     }
 }
 
@@ -22,24 +22,61 @@ final class NotificationScheduler {
     }
 
     func requestAuthorizationIfNeeded() async -> Bool {
+        await requestNotificationAuthorizationIfNeeded()
+    }
+
+    func scheduleTestNotification() async -> Bool {
+        guard await requestNotificationAuthorizationIfNeeded() else {
+            print("Notification test could not be scheduled because notification permission is not granted.")
+            return false
+        }
+
+        let content = UNMutableNotificationContent()
+        content.title = "Do It Done"
+        content.body = "Test alert delivered by this device."
+        content.sound = .default
+
+        let request = UNNotificationRequest(
+            identifier: "notification-test-\(UUID().uuidString)",
+            content: content,
+            trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
+        )
+
+        do {
+            try await center.add(request)
+            return true
+        } catch {
+            print("Failed to schedule notification test: \(error)")
+            return false
+        }
+    }
+
+    private func requestNotificationAuthorizationIfNeeded() async -> Bool {
         do {
             let settings = await center.notificationSettings()
             switch settings.authorizationStatus {
             case .authorized, .provisional, .ephemeral:
-                if settings.timeSensitiveSetting == .enabled {
-                    return true
-                }
-                return try await center.requestAuthorization(options: [.alert, .sound, .badge, .timeSensitive])
+                return true
             case .denied:
                 return false
             case .notDetermined:
-                return try await center.requestAuthorization(options: [.alert, .sound, .badge, .timeSensitive])
+                _ = try await center.requestAuthorization(options: [.alert, .sound, .badge])
+                let updatedSettings = await center.notificationSettings()
+                return updatedSettings.authorizationStatus != .denied
+                    && updatedSettings.authorizationStatus != .notDetermined
             @unknown default:
                 return false
             }
         } catch {
+            print("Failed to request notification authorization: \(error)")
             return false
         }
+    }
+
+    private func requestTimeSensitiveAuthorizationIfNeeded() async -> Bool {
+        guard await requestNotificationAuthorizationIfNeeded() else { return false }
+        let settings = await center.notificationSettings()
+        return settings.timeSensitiveSetting == .enabled
     }
 
     func schedule(reminder: Reminder, settings: AppSettings) async {
@@ -86,13 +123,19 @@ final class NotificationScheduler {
 
     private func scheduleStage(reminder: Reminder, stage: AlertStage, fireDate: Date) async {
         guard fireDate > Date().addingTimeInterval(-2) else { return }
-        guard await requestAuthorizationIfNeeded() else { return }
+        guard await requestNotificationAuthorizationIfNeeded() else { return }
+        let shouldUseTimeSensitive: Bool
+        if stage.delivery == .alarm {
+            shouldUseTimeSensitive = await requestTimeSensitiveAuthorizationIfNeeded()
+        } else {
+            shouldUseTimeSensitive = false
+        }
 
         let content = UNMutableNotificationContent()
         content.title = reminder.title
         content.body = body(for: reminder, stage: stage)
         content.sound = .default
-        if stage.delivery == .alarm {
+        if shouldUseTimeSensitive {
             content.interruptionLevel = .timeSensitive
         }
         content.userInfo = [
@@ -116,6 +159,34 @@ final class NotificationScheduler {
             try await center.add(request)
         } catch {
             print("Failed to schedule notification for \(reminder.title): \(error)")
+            if shouldUseTimeSensitive {
+                await scheduleStandardFallback(reminder: reminder, stage: stage, fireDate: fireDate, content: content)
+            }
+        }
+    }
+
+    private func scheduleStandardFallback(
+        reminder: Reminder,
+        stage: AlertStage,
+        fireDate: Date,
+        content: UNMutableNotificationContent
+    ) async {
+        content.interruptionLevel = .active
+
+        let triggerDate = Calendar.current.dateComponents(
+            [.year, .month, .day, .hour, .minute, .second],
+            from: fireDate
+        )
+        let request = UNNotificationRequest(
+            identifier: "\(reminder.id.uuidString)-\(stage.kind.rawValue)-\(stage.id.uuidString)",
+            content: content,
+            trigger: UNCalendarNotificationTrigger(dateMatching: triggerDate, repeats: false)
+        )
+
+        do {
+            try await center.add(request)
+        } catch {
+            print("Failed to schedule standard fallback notification for \(reminder.title): \(error)")
         }
     }
 

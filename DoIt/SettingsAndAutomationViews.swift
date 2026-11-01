@@ -18,11 +18,92 @@ enum SettingsSheet: Identifiable {
     }
 }
 
+final class AppleSignInCoordinator: NSObject, ObservableObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
+    enum ScopeMode {
+        case accountOnly
+        case profile
+    }
+
+    @Published private(set) var isSigningIn = false
+    private var completion: ((Result<ASAuthorization, Error>) -> Void)?
+
+    func signIn(scopeMode: ScopeMode = .accountOnly, completion: @escaping (Result<ASAuthorization, Error>) -> Void) {
+        guard !isSigningIn else { return }
+        self.completion = completion
+        isSigningIn = true
+
+        let request = ASAuthorizationAppleIDProvider().createRequest()
+        request.requestedOperation = .operationLogin
+        if scopeMode == .profile {
+            request.requestedScopes = [.fullName, .email]
+        }
+
+        let controller = ASAuthorizationController(authorizationRequests: [request])
+        controller.delegate = self
+        controller.presentationContextProvider = self
+        controller.performRequests()
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        finish(.success(authorization))
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        finish(.failure(error))
+    }
+
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first(where: \.isKeyWindow) ?? ASPresentationAnchor()
+    }
+
+    private func finish(_ result: Result<ASAuthorization, Error>) {
+        isSigningIn = false
+        completion?(result)
+        completion = nil
+    }
+}
+
+struct AppleSignInControl: UIViewRepresentable {
+    var style: ASAuthorizationAppleIDButton.Style
+    var action: () -> Void
+
+    func makeUIView(context: Context) -> ASAuthorizationAppleIDButton {
+        let button = ASAuthorizationAppleIDButton(type: .signIn, style: style)
+        button.cornerRadius = 8
+        button.addTarget(context.coordinator, action: #selector(Coordinator.didTap), for: .touchUpInside)
+        return button
+    }
+
+    func updateUIView(_ uiView: ASAuthorizationAppleIDButton, context: Context) {}
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(action: action)
+    }
+
+    final class Coordinator: NSObject {
+        var action: () -> Void
+
+        init(action: @escaping () -> Void) {
+            self.action = action
+        }
+
+        @objc func didTap() {
+            action()
+        }
+    }
+}
+
 struct SettingsView: View {
     @EnvironmentObject private var store: ReminderStore
     @Environment(\.dismiss) private var dismiss
+    @StateObject private var appleSignIn = AppleSignInCoordinator()
     @State private var sheet: SettingsSheet?
     @State private var signInError: String?
+    @State private var notificationTestMessage: String?
+    @State private var isSchedulingNotificationTest = false
 
     var body: some View {
         NavigationStack {
@@ -116,12 +197,21 @@ struct SettingsView: View {
                     }
                     .buttonStyle(.plain)
                 } else {
-                    SignInWithAppleButton(.signIn) { request in
-                        request.requestedScopes = [.fullName, .email]
-                    } onCompletion: { result in
-                        handleAppleSignIn(result)
+                    ZStack {
+                        AppleSignInControl(style: store.settings.appearance == .dark ? .white : .black) {
+                            signInError = nil
+                            appleSignIn.signIn(scopeMode: .accountOnly) { result in
+                                handleAppleSignIn(result)
+                            }
+                        }
+                        .allowsHitTesting(!appleSignIn.isSigningIn)
+
+                        if appleSignIn.isSigningIn {
+                            ProgressView()
+                                .controlSize(.regular)
+                                .tint(store.settings.appearance == .dark ? .black : .white)
+                        }
                     }
-                    .signInWithAppleButtonStyle(store.settings.appearance == .dark ? .white : .black)
                     .frame(height: 48)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
@@ -220,6 +310,35 @@ struct SettingsView: View {
                 store.rescheduleAll()
             }
             DividerLine()
+            SettingsRow(
+                title: "Test alert",
+                subtitle: notificationTestMessage ?? "Sends a device notification in 5 seconds.",
+                systemImage: "bell.badge"
+            ) {
+                Button {
+                    sendNotificationTest()
+                } label: {
+                    HStack(spacing: 6) {
+                        if isSchedulingNotificationTest {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else {
+                            Image(systemName: "paperplane.fill")
+                                .font(.caption.weight(.bold))
+                        }
+                        Text(isSchedulingNotificationTest ? "Sending" : "Test")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .foregroundStyle(.primary)
+                    .padding(.horizontal, 10)
+                    .frame(height: 30)
+                    .background(AppTheme.controlBackground, in: RoundedRectangle(cornerRadius: 8))
+                }
+                .buttonStyle(.plain)
+                .disabled(isSchedulingNotificationTest)
+                .accessibilityLabel("Send test alert")
+            }
+            DividerLine()
             SettingsRow(title: "Sync across devices", subtitle: nil, systemImage: "icloud") {
                 HStack(spacing: 6) {
                     Circle()
@@ -267,6 +386,22 @@ struct SettingsView: View {
                 store.updateSettings { $0.appearance = appearance }
             }
         )
+    }
+
+    private func sendNotificationTest() {
+        guard !isSchedulingNotificationTest else { return }
+        isSchedulingNotificationTest = true
+        notificationTestMessage = "Scheduling test alert..."
+
+        Task {
+            let didSchedule = await store.sendTestNotification()
+            await MainActor.run {
+                isSchedulingNotificationTest = false
+                notificationTestMessage = didSchedule
+                    ? "Check your device in 5 seconds."
+                    : "Notifications are blocked in iOS Settings."
+            }
+        }
     }
 
     private var automationSection: some View {
@@ -332,8 +467,31 @@ struct SettingsView: View {
                 $0.automationLastEvent = "Signed in with Apple"
             }
         case .failure(let error):
-            signInError = error.localizedDescription
+            signInError = appleSignInMessage(for: error)
         }
+    }
+
+    private func appleSignInMessage(for error: Error) -> String {
+        let nsError = error as NSError
+        if nsError.domain == "com.apple.AuthenticationServices.AuthorizationError",
+           let code = ASAuthorizationError.Code(rawValue: nsError.code) {
+            switch code {
+            case .canceled:
+                return "Apple stopped sign-in before returning an account. Try again, and make sure this iPhone is signed into iCloud."
+            case .failed:
+                return "Apple sign-in failed on this device. Check iCloud sign-in and try again."
+            case .invalidResponse:
+                return "Apple returned an incomplete sign-in response. Try again."
+            case .notHandled:
+                return "Apple sign-in was not handled by iOS. Restart the app and try again."
+            case .unknown:
+                return "Apple sign-in could not complete. Try again in a moment."
+            @unknown default:
+                return "Apple sign-in could not complete. Try again in a moment."
+            }
+        }
+
+        return error.localizedDescription
     }
 
     private var aboutSection: some View {
@@ -355,11 +513,17 @@ struct SettingsView: View {
             }
             DividerLine()
             SettingsRow(title: "Do It Done for iOS", subtitle: nil, systemImage: "app.badge") {
-                Text("0.1.0 (1)")
+                Text(appVersionText)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
+    }
+
+    private var appVersionText: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+        return "\(version) (\(build))"
     }
 }
 

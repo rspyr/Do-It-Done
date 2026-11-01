@@ -234,6 +234,10 @@ final class ReminderStore: ObservableObject {
         scheduleAllActiveReminders()
     }
 
+    func sendTestNotification() async -> Bool {
+        await scheduler.scheduleTestNotification()
+    }
+
     private func sort(_ reminders: [Reminder]) -> [Reminder] {
         reminders.sorted { lhs, rhs in
             if lhs.isPinned != rhs.isPinned {

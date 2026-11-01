@@ -32,6 +32,8 @@
 	<string>1</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>Do It Done schedules urgent reminders as alarms when you choose alarm-style delivery.</string>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>Do It Done sends reminder notifications at the times you choose.</string>
 	<key>UIApplicationSceneManifest</key>

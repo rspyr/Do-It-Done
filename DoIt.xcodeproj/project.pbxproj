@@ -285,7 +285,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 10;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -323,6 +323,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = DoIt/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Do It Done";
+				INFOPLIST_KEY_NSAlarmKitUsageDescription = "Do It Done schedules urgent reminders as alarms when you choose alarm-style delivery.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Do It Done can sync reminders into a calendar you choose.";
 				INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription = "Do It Done can create calendar events for reminders you choose to sync.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Do It Done can listen while you dictate a reminder or routine.";
@@ -375,7 +376,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 10;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -420,6 +421,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = DoIt/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Do It Done";
+				INFOPLIST_KEY_NSAlarmKitUsageDescription = "Do It Done schedules urgent reminders as alarms when you choose alarm-style delivery.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Do It Done can sync reminders into a calendar you choose.";
 				INFOPLIST_KEY_NSCalendarsWriteOnlyAccessUsageDescription = "Do It Done can create calendar events for reminders you choose to sync.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Do It Done can listen while you dictate a reminder or routine.";

@@ -71,6 +71,10 @@ struct ReminderListScreen: View {
         .onOpenURL { url in
             handleDeepLink(url)
         }
+        .onReceive(NotificationCenter.default.publisher(for: AppIntentRoute.notificationName)) { notification in
+            guard let route = notification.object as? String else { return }
+            openRoute(route)
+        }
         .onAppear {
             handleLaunchRouteIfNeeded()
         }
@@ -343,6 +347,13 @@ struct ReminderListScreen: View {
         guard !didHandleLaunchRoute else { return }
         didHandleLaunchRoute = true
 
+        if let route = AppIntentRoute.consumePendingRoute() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                openRoute(route)
+            }
+            return
+        }
+
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "--route"),
               arguments.indices.contains(index + 1) else { return }
@@ -353,6 +364,8 @@ struct ReminderListScreen: View {
 
     private func openRoute(_ route: String) {
         switch route {
+        case "today":
+            store.viewMode = .today
         case "composer", "add":
             sheet = .composer
         case "voice":
