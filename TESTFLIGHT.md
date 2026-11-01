@@ -39,8 +39,8 @@ The App Store Connect app record exists.
 ```bash
 asc builds upload \
   --app "6777110226" \
-  --ipa "build/DoItDone-AppleCapabilityRefresh-Export/Do It Done.ipa" \
-  --test-notes "Refreshes the Apple Developer Sign in with Apple capability record by removing and re-adding Apple ID Auth for the app Bundle ID, then rebuilds against that state. Keeps the Apple ID-only sign-in request, Action Button shortcuts, and notification persistence fixes." \
+  --ipa "$HOME/.codex/testflight-renewal/releases/do-it-done-11/export/Do It Done.ipa" \
+  --test-notes "Renews the existing Do It Done beta for continued access. Preserves Apple sign-in, reminder notifications, widgets and Action Button shortcuts." \
   --locale "en-US" \
   --wait
 ```
