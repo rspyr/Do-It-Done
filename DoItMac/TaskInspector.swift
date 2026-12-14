@@ -12,7 +12,7 @@ struct TaskInspector: View {
                     HStack {
                         Label("Held reference", systemImage: "pin.fill").font(.headline)
                         Spacer()
-                        Button { desktop.held = nil } label: { ActionLabel("Release", "xmark", "⇧↵") }
+                        Button { desktop.held = nil } label: { ActionLabel("Release", "xmark", shortcuts.label(.task(.hold))) }
                             .buttonStyle(.plain).help("Follow the focused task again")
                     }
                     taskSummary(held, readOnly: true)
@@ -23,14 +23,14 @@ struct TaskInspector: View {
                     Text("These actions affect only the selected tasks in \(store.viewTitle).")
                         .font(.callout).foregroundStyle(.secondary)
                     actions
-                    Button { desktop.selected.removeAll() } label: { ActionLabel("Clear selection", "xmark", "Esc") }
+                    Button { desktop.selected.removeAll() } label: { ActionLabel("Clear selection", "xmark", shortcuts.label(.clear)) }
                         .buttonStyle(.plain)
                 } else if let item = desktop.current {
                     if desktop.held == nil {
                         HStack {
                             Text("Task details").font(.headline)
                             Spacer()
-                            Button { desktop.run(.hold) } label: { ActionLabel("Hold", "sidebar.right", "⇧↵") }
+                            Button { desktop.run(.hold) } label: { ActionLabel("Hold", "sidebar.right", shortcuts.label(.task(.hold))) }
                                 .buttonStyle(.plain).help("Keep this reference visible as you move through your tasks")
                         }
                         taskSummary(item, readOnly: false)
@@ -85,13 +85,13 @@ struct TaskInspector: View {
                             Image(systemName: action.symbol).frame(width: 18)
                             Text(desktop.title(action)).fontWeight(.medium)
                             Spacer()
-                            KeyHint(action.key)
+                            if let label = shortcuts.label(.task(action)) { KeyHint(label) }
                         }
                         .frame(minHeight: 34).padding(.horizontal, 10)
                         .contentShape(.rect)
                     }
                     .buttonStyle(InspectorButtonStyle(destructive: action == .trash))
-                    .help(desktop.title(action) + "  " + action.key)
+                    .help(shortcuts.title(.task(action), desktop.title(action)))
                 }
             }
         }
@@ -112,7 +112,7 @@ struct TaskInspector: View {
                 HStack {
                     Text(command.name)
                     Spacer()
-                    KeyHint(shortcuts.label(command) ?? "Off")
+                    KeyHint(shortcuts.problems[command] == nil ? (shortcuts.label(command) ?? "Off") : "Unavailable")
                 }
             }
             Text("Open last capture works for six seconds after saving.").font(.caption).foregroundStyle(.secondary)
@@ -123,7 +123,7 @@ struct TaskInspector: View {
                 Button("Allow selection capture…", systemImage: "hand.raised") { SelectionReader.requestPermission() }
                     .taskGlass()
             }
-            SettingsLink { Label("Customize shortcuts", systemImage: "gearshape") }.buttonStyle(.plain)
+            Button { desktop.run(.keys) } label: { Label("Customize shortcuts", systemImage: "keyboard") }.buttonStyle(.plain)
         }
     }
 }
@@ -137,9 +137,10 @@ private struct InspectorButtonStyle: ButtonStyle {
         let configuration: ButtonStyleConfiguration
         let destructive: Bool
         @State private var hovered = false
+        @Environment(\.colorScheme) private var scheme
         var body: some View {
             configuration.label
-                .foregroundStyle(destructive ? Color.red : Color.primary)
+                .foregroundStyle(destructive ? AppTheme.destructiveInk(scheme) : Color.primary)
                 .background(Color.primary.opacity(configuration.isPressed ? 0.13 : (hovered ? 0.07 : 0)),
                             in: .rect(cornerRadius: 8))
                 .onHover { hovered = $0 }

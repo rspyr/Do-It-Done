@@ -1,3 +1,4 @@
+import Carbon.HIToolbox
 import SwiftUI
 import AppKit
 
@@ -15,15 +16,17 @@ struct DoItMacApp: App {
                 .environmentObject(desktop.shortcuts)
         }
         .defaultSize(width: 1120, height: 740)
-        .commands { TaskCommands(desktop: desktop, store: desktop.store) }
+        .commands { TaskCommands(desktop: desktop, store: desktop.store, shortcuts: desktop.shortcuts) }
 
         Settings {
             MacPreferences(store: desktop.store, shortcuts: desktop.shortcuts)
                 .environmentObject(desktop)
         }
 
-        MenuBarExtra("Do It Done", systemImage: "checkmark.square") {
+        MenuBarExtra {
             CaptureMenu(desktop: desktop, shortcuts: desktop.shortcuts)
+        } label: {
+            Image(nsImage: MenuBarMark.image).renderingMode(.template).accessibilityLabel("Do It Done")
         }
     }
 }
@@ -40,6 +43,10 @@ private struct WorkspaceRoot: View {
             .onAppear {
                 desktop.launchMain = { openWindow(id: "tasks") }
                 store.sync.start()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.willResignActiveNotification)) { _ in
+                desktop.cancelSequence()
+                if desktop.picker != nil { desktop.showPicker(nil) }
             }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                 store.sync.start()
@@ -90,35 +97,61 @@ private struct CaptureMenu: View {
 private struct TaskCommands: Commands {
     @ObservedObject var desktop: DesktopController
     @ObservedObject var store: ReminderStore
+    @ObservedObject var shortcuts: GlobalShortcuts
+
+    private var busy: Bool { desktop.sheet != nil || desktop.picker != nil || shortcuts.recording != nil }
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("Quick Capture") { desktop.run(.capture) }.keyboardShortcut("n")
-            Button("New Reminder…") { desktop.activate(); desktop.run(.new) }.keyboardShortcut("n", modifiers: [.command, .shift])
+            command(.task(.capture))
+            command(.task(.new), "New Reminder…")
             Divider()
-            Button("Open Inbox") { desktop.activate(); desktop.go(.inbox) }.keyboardShortcut("1")
-            Button("Show Today") { desktop.activate(); desktop.go(.today) }.keyboardShortcut("2")
-            Button("Show Upcoming") { desktop.activate(); desktop.go(.upcoming) }.keyboardShortcut("3")
+            command(.direct(.inbox), "Open Inbox")
+            command(.direct(.today), "Show Today")
+            command(.direct(.upcoming), "Show Upcoming")
         }
-        CommandGroup(after: .pasteboard) {
-            Button("Find Tasks") { desktop.run(.search) }.keyboardShortcut("f").disabled(desktop.sheet != nil)
-        }
+        CommandGroup(after: .pasteboard) { command(.task(.search), "Find Tasks") }
         CommandMenu("Task") {
-            Button("Commands…") { desktop.sheet = .commands }.keyboardShortcut("k").disabled(desktop.sheet != nil)
-            Button("Sync Now") {
-                if store.sync.enabled { store.sync.sync() } else { desktop.sheet = .sync }
-            }.keyboardShortcut("r").disabled(desktop.sheet != nil)
+            command(.commands, "Commands…")
+            command(.sync, "Sync Now")
+            command(.inspector)
             Divider()
             ForEach([DesktopAction.complete, .pin, .file, .schedule, .snooze, .later, .inbox, .hold, .restore, .trash]) { action in
-                Button(desktop.title(action) + "   " + action.key) { desktop.run(action) }
-                    .disabled(desktop.sheet != nil || !desktop.available(action))
+                command(.task(action), desktop.title(action))
+                    .disabled(!desktop.available(action))
             }
             Divider()
-            Button("Undo Task Change") { desktop.run(.undo) }.disabled(!store.canUndo || desktop.sheet != nil)
-            Button("Redo Task Change") { desktop.run(.redo) }.disabled(!store.canRedo || desktop.sheet != nil)
+            command(.task(.undo), "Undo Task Change").disabled(!store.canUndo)
+            command(.task(.redo), "Redo Task Change").disabled(!store.canRedo)
         }
         CommandGroup(replacing: .help) {
-            Button("Keyboard Shortcuts") { desktop.sheet = .keys }.keyboardShortcut("/")
+            command(.task(.keys), "Keyboard Shortcuts")
         }
+    }
+
+    private func command(_ id: ShortcutID, _ text: String? = nil) -> some View {
+        let key = shortcuts.bindings[id].menuKey
+        return Button(key == nil ? shortcuts.title(id, text) : text ?? id.name) {
+            if id != .task(.capture), desktop.window?.isVisible != true { desktop.activate() }
+            desktop.perform(id)
+        }
+        .keyboardShortcut(busy ? nil : key)
+        .disabled(busy)
+    }
+}
+
+private extension KeyCombo {
+    /// Only install printable, Command-based equivalents in the system menu.
+    /// Unmodified keys and sequences are scoped to the workspace by the router.
+    var menuKey: KeyboardShortcut? {
+        guard second == nil, let code = first.code, first.modifiers.contains(.command),
+              KeyStroke(code).label.count == 1,
+              let character = KeyStroke(code).label.lowercased().first, character.isASCII,
+              ![kVK_ANSI_A, kVK_ANSI_Z].contains(code) else { return nil }
+        var mask: SwiftUI.EventModifiers = .command
+        if first.modifiers.contains(.shift) { mask.insert(.shift) }
+        if first.modifiers.contains(.option) { mask.insert(.option) }
+        if first.modifiers.contains(.control) { mask.insert(.control) }
+        return KeyboardShortcut(KeyEquivalent(character), modifiers: mask)
     }
 }

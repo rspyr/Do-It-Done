@@ -98,13 +98,17 @@ struct CaptureSourceFields: View {
 extension View {
     @ViewBuilder
     func taskGlass(prominent: Bool = false) -> some View {
-        if #available(iOS 26.0, macOS 26.0, *) {
+        #if os(macOS)
+        buttonStyle(MacTaskControl(prominent: prominent))
+        #else
+        if #available(iOS 26.0, *) {
             if prominent { buttonStyle(.glassProminent) }
             else { buttonStyle(.glass) }
         } else {
             if prominent { buttonStyle(.borderedProminent) }
             else { buttonStyle(.bordered) }
         }
+        #endif
     }
 
     @ViewBuilder

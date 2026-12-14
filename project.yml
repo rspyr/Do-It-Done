@@ -8,7 +8,7 @@ settings:
     SWIFT_VERSION: "5.0"
     IPHONEOS_DEPLOYMENT_TARGET: "18.0"
     MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "12"
+    CURRENT_PROJECT_VERSION: "13"
 targets:
   DoIt:
     type: application
@@ -160,6 +160,8 @@ targets:
     deploymentTarget: "15.0"
     sources:
       - Tests/Core
+      - DoItMac/ShortcutCatalog.swift
+      - DoItMac/GlobalShortcuts.swift
       - Shared
       - DoIt/Models.swift
       - DoIt/AppTheme.swift

@@ -7,17 +7,28 @@ private final class QuickPanel: NSPanel {
     override var canBecomeMain: Bool { false }
     var cancel: (() -> Void)?
     var commit: (() -> Void)?
+    weak var shortcuts: GlobalShortcuts?
+    weak var captureState: CaptureState?
 
     override func sendEvent(_ event: NSEvent) {
-        if event.type == .keyDown, attachedSheet == nil,
-           event.keyCode == 36 || event.keyCode == 76,
-           !event.modifierFlags.intersection([.option, .command]).isEmpty {
-            if !event.isARepeat { commit?() }
+        // Nonactivating panels can receive events directly from AppKit.
+        if event.type == .keyDown, attachedSheet == nil, let shortcuts, shortcuts.recording == nil,
+           let captureState,
+           let action = shortcuts.bindings.matches(KeyStroke(event), scope: captureState.scope).first {
+            if !event.isARepeat {
+                if captureState.scheduling { captureState.finishScheduling(action) }
+                else if action == .cancelCapture { cancel?() }
+                else { commit?() }
+            }
             return
         }
         super.sendEvent(event)
     }
-    override func cancelOperation(_ sender: Any?) { cancel?() }
+    override func cancelOperation(_ sender: Any?) {
+        if captureState?.scheduling == true {
+            if shortcuts?.bindings[.cancelDate].first.isEscape == true { captureState?.scheduling = false }
+        } else if shortcuts?.bindings[.cancelCapture].first.isEscape == true { cancel?() }
+    }
 }
 
 @MainActor
@@ -58,6 +69,8 @@ final class CaptureController {
         let window = QuickPanel(contentRect: NSRect(x: 0, y: 0, width: 550, height: 330),
                                 styleMask: [.borderless, .nonactivatingPanel, .fullSizeContentView],
                                 backing: .buffered, defer: false)
+        window.shortcuts = shortcuts
+        window.animationBehavior = .none
         window.isReleasedWhenClosed = false
         window.isOpaque = false
         window.backgroundColor = .clear
@@ -69,6 +82,7 @@ final class CaptureController {
         window.isMovableByWindowBackground = true
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
         let state = CaptureState(source: source)
+        window.captureState = state
         window.commit = { [weak self, weak state] in
             guard let state, state.draft.canSave, !state.discard else { return }
             self?.save(state.draft)
@@ -80,6 +94,7 @@ final class CaptureController {
         }
         let view = MacCaptureSheet(state: state, store: store, dismiss: { [weak self] in self?.close() },
                                    save: { [weak self] draft in self?.save(draft) })
+            .environmentObject(shortcuts)
             .preferredColorScheme(store.settings.appearance.colorScheme)
         let host = NSHostingView(rootView: view)
         host.sizingOptions = [.preferredContentSize, .minSize, .maxSize]
@@ -166,7 +181,21 @@ private final class CaptureState: ObservableObject {
     @Published var draft: CaptureDraft
     @Published var discard = false
     @Published var focusTitle = false
+    @Published var titleFocused = false
+    @Published var scheduling = false
+    @Published var proposedDate = Date().addingTimeInterval(3600)
     let source: SelectionResult
+
+    var scope: ShortcutScope {
+        if scheduling { return .schedule }
+        return titleFocused ? .captureTitle : .capture
+    }
+
+    func finishScheduling(_ action: ShortcutID) {
+        guard scheduling else { return }
+        if action == .setDate { draft.dueAt = proposedDate }
+        scheduling = false
+    }
 
     init(source: SelectionResult) {
         self.source = source
@@ -175,12 +204,12 @@ private final class CaptureState: ObservableObject {
 }
 
 private struct MacCaptureSheet: View {
+    @EnvironmentObject private var shortcuts: GlobalShortcuts
     @ObservedObject var state: CaptureState
     @ObservedObject var store: ReminderStore
     let dismiss: () -> Void
     let save: (CaptureDraft) -> Void
     @FocusState private var focused: Bool
-    @State private var scheduling = false
     @State private var addingLink = false
     @Environment(\.colorScheme) private var scheme
     private let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
@@ -202,26 +231,29 @@ private struct MacCaptureSheet: View {
                 Button {
                     if state.draft.hasEdits { state.discard = true } else { dismiss() }
                 } label: {
-                    HStack(spacing: 6) { Text("Cancel"); KeyHint("Esc") }
+                    HStack(spacing: 6) {
+                        Text("Cancel")
+                        if let key = shortcuts.label(.cancelCapture) { KeyHint(key) }
+                    }
                 }
-                .buttonStyle(.plain).foregroundStyle(.secondary).font(.callout)
+                .buttonStyle(.plain).foregroundStyle(AppTheme.secondaryActionInk).font(.callout)
             }
             TextField("What needs doing?", text: $state.draft.title)
                 .font(.system(size: 22, weight: .bold, design: .rounded))
                 .textFieldStyle(.plain).focused($focused)
-                .onSubmit { submit() }
+                .onChange(of: focused) { _, value in state.titleFocused = value }
                 .accessibilityIdentifier("capture-title")
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 TextField("Add a note…", text: $state.draft.notes, axis: .vertical)
                     .font(.system(size: 14)).textFieldStyle(.plain).lineLimit(1...3)
                 if !addingLink && state.draft.origin == nil {
                     Button("Add link", systemImage: "link") { addingLink = true }
-                        .font(.callout.weight(.medium)).foregroundStyle(.secondary).buttonStyle(.plain)
+                        .font(.callout.weight(.medium)).foregroundStyle(AppTheme.secondaryActionInk).buttonStyle(.plain)
                 }
             }
             if let note = state.source.note, state.source.origin == nil || state.draft.origin != nil {
                 HStack {
-                    Text(note).foregroundStyle(.secondary).font(.callout)
+                    Text(note).foregroundStyle(AppTheme.secondaryActionInk).font(.callout)
                     if state.source.needsAccess {
                         Button("Allow…") { SelectionReader.requestPermission() }.taskGlass()
                     }
@@ -237,7 +269,7 @@ private struct MacCaptureSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
             } else if addingLink {
                 HStack {
-                    Image(systemName: "link").foregroundStyle(.secondary)
+                    Image(systemName: "link").foregroundStyle(AppTheme.secondaryActionInk)
                     TextField("https://…", text: $state.draft.addedLink)
                         .textFieldStyle(.plain).autocorrectionDisabled()
                     Button("Remove link", systemImage: "xmark.circle.fill") {
@@ -246,7 +278,9 @@ private struct MacCaptureSheet: View {
                     }.labelStyle(.iconOnly).buttonStyle(.plain)
                 }
                 .padding(10).background(AppTheme.controlBackground, in: AppTheme.card)
-                if state.draft.hasInvalidLink { Text("Enter an http or https link.").font(.caption).foregroundStyle(.red) }
+                if state.draft.hasInvalidLink {
+                    Text("Enter an http or https link.").font(.caption).foregroundStyle(AppTheme.destructiveInk(scheme))
+                }
             }
             if let error = store.saveError { Text(error).font(.callout).foregroundStyle(.red) }
             Divider()
@@ -256,20 +290,28 @@ private struct MacCaptureSheet: View {
                     ForEach(store.lists) { list in
                         Button(list.name, systemImage: list.symbolName) { state.draft.listID = list.id }
                     }
-                } label: { Label(destination, systemImage: "tray") }
-                .menuStyle(.button).taskGlass().fixedSize()
+                } label: {
+                    HStack(spacing: 8) {
+                        Label(destination, systemImage: "tray").lineLimit(1).truncationMode(.tail)
+                        Image(systemName: "chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true)
+                    }
+                }
+                .menuStyle(.button).menuIndicator(.hidden).taskGlass()
+                .frame(maxWidth: 155, alignment: .leading).fixedSize(horizontal: true, vertical: false)
                 Button {
-                    scheduling.toggle()
+                    state.proposedDate = state.draft.dueAt ?? Date().addingTimeInterval(3600)
+                    state.scheduling.toggle()
                 } label: {
                     Label(state.draft.dueAt?.formatted(date: .abbreviated, time: .shortened) ?? "No date", systemImage: "calendar")
                 }.taskGlass()
-                .popover(isPresented: $scheduling) {
-                    QuickDatePicker(date: $state.draft.dueAt)
+                .lineLimit(1)
+                .popover(isPresented: $state.scheduling) {
+                    QuickDatePicker(state: state)
                 }
                 Spacer()
-                Button(action: submit) { ActionLabel("Save", "checkmark", "⌥↵") }
-                    .taskGlass(prominent: true).tint(.primary)
-                    .keyboardShortcut(.return, modifiers: [.option])
+                Button(action: submit) { ActionLabel("Save", "checkmark", shortcuts.label(.saveCapture) ?? shortcuts.label(.alsoSaveCapture)) }
+                    .taskGlass(prominent: true)
+                    .fixedSize().layoutPriority(1)
                     .disabled(!state.draft.canSave)
             }
             .controlSize(.large)
@@ -285,11 +327,13 @@ private struct MacCaptureSheet: View {
         }
         .padding(46)
         .onChange(of: state.focusTitle, initial: true) { _, value in if value { focused = true } }
-        .onExitCommand {
-            if scheduling { scheduling = false }
-            else if state.draft.hasEdits { state.discard = true }
-            else { dismiss() }
-        }
+        .background(ShortcutResponder(scope: state.scope) { id in
+            guard !state.discard else { return }
+            if state.scheduling { state.finishScheduling(id) }
+            else if id == .cancelCapture {
+                if state.draft.hasEdits { state.discard = true } else { dismiss() }
+            } else { submit() }
+        })
         .alert("Discard this capture?", isPresented: $state.discard) {
             Button("Keep editing", role: .cancel) { focused = true }
             Button("Discard", role: .destructive) { dismiss() }
@@ -300,19 +344,26 @@ private struct MacCaptureSheet: View {
 }
 
 private struct QuickDatePicker: View {
-    @Environment(\.dismiss) private var dismiss
-    @Binding var date: Date?
-    @State private var chosen = Date().addingTimeInterval(3600)
+    @EnvironmentObject private var shortcuts: GlobalShortcuts
+    @ObservedObject var state: CaptureState
+
     var body: some View {
         VStack(spacing: 14) {
-            DatePicker("Deadline", selection: $chosen, in: Date.now...)
+            DatePicker("Deadline", selection: $state.proposedDate, in: Date.now...)
             HStack {
-                Button("No date") { date = nil; dismiss() }
-                Spacer()
-                Button("Set date") { date = chosen; dismiss() }.keyboardShortcut(.defaultAction)
+                Button("No date") {
+                    state.draft.dueAt = nil
+                    state.scheduling = false
+                }.taskGlass()
+                Spacer(minLength: 12)
+                Button { state.finishScheduling(.setDate) } label: {
+                    ActionLabel("Set date", "calendar", shortcuts.label(.setDate))
+                }.taskGlass(prominent: true)
             }
+            .fixedSize(horizontal: true, vertical: false)
         }
+        .frame(minWidth: 258)
         .padding(16)
-        .onAppear { if let date { chosen = date } }
+        .background(ShortcutResponder(scope: .schedule, perform: state.finishScheduling))
     }
 }

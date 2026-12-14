@@ -39,7 +39,7 @@ struct ReminderCard: View {
                     metadata
                         .labelStyle(CompactTaskLabelStyle())
                         .font(.caption.weight(.medium))
-                        .foregroundStyle(ink.opacity(0.78))
+                        .foregroundStyle(reminder.color.metadataForeground)
                 }
                 .padding(.vertical, 4)
                 .contentShape(.rect)

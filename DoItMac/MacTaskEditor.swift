@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct MacTaskEditor: View {
+    @EnvironmentObject private var shortcuts: GlobalShortcuts
     @EnvironmentObject private var store: ReminderStore
     @Environment(\.dismiss) private var dismiss
     @State private var item: Reminder
@@ -22,12 +23,12 @@ struct MacTaskEditor: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button { cancel() } label: { ActionLabel("Cancel", "xmark", "Esc") }.taskGlass()
+                Button { cancel() } label: { ActionLabel("Cancel", "xmark", shortcuts.label(.cancelEditor)) }.taskGlass()
                 Spacer()
                 Text(isNew ? "New reminder" : "Edit task").font(.headline)
                 Spacer()
-                Button { save() } label: { ActionLabel("Save", "checkmark", "⌘↵") }
-                    .taskGlass(prominent: true).disabled(!canSave).keyboardShortcut(.return, modifiers: .command)
+                Button { save() } label: { ActionLabel("Save", "checkmark", shortcuts.label(.saveEditor)) }
+                    .taskGlass(prominent: true).disabled(!canSave)
             }.padding(18)
             Divider()
             Form {
@@ -93,7 +94,11 @@ struct MacTaskEditor: View {
         }
         .frame(width: 535, height: 565)
         .onAppear { editingTitle = true }
-        .onExitCommand { cancel() }
+        .background(ShortcutResponder(scope: .editor) { id in
+            guard !discarding else { return }
+            if id == .saveEditor && canSave { save() }
+            else if id == .cancelEditor { cancel() }
+        })
         .interactiveDismissDisabled()
         .alert("Discard your changes?", isPresented: $discarding) {
             Button("Keep editing", role: .cancel) {}

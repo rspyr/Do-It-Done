@@ -14,12 +14,14 @@
 		078CA6ED990C79F2EBA29FDD /* DeviceMirror.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5185DA48D2C768D02A30B2 /* DeviceMirror.swift */; };
 		081249B4D352F95423BBC70C /* AppleAccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC7F3E8F579F28C20AF2886 /* AppleAccountView.swift */; };
 		1816CEF954A7E0F00F5837B6 /* Triage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80352D3E6EE4069672320C3B /* Triage.swift */; };
+		1BF1B0E37E6E841999935FF1 /* MenuBarMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2415C832CB5FC833FA3E9D /* MenuBarMark.swift */; };
 		1C7A0532E4EDB390EBD58137 /* ReminderCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1154BF985D37CBBA49CEADF /* ReminderCard.swift */; };
 		1ECF5328AE5597433F13E94B /* TaskControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E5EC834E155781780F9F12B /* TaskControls.swift */; };
 		1F7B0677C01BF1E8D848DDDA /* MacTaskEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD504E7CDF9A1F5E83BBFE9B /* MacTaskEditor.swift */; };
 		244535E841FC9993C8013AD9 /* SourceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EF1483B6B4F3ACB38DC65E5 /* SourceCard.swift */; };
 		25FBE5FD42C06E5F8D40B180 /* GlobalShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E16D0FE684BFC5F8E9D0F2F /* GlobalShortcuts.swift */; };
 		272676FEEBEEBF8169D3A569 /* MainViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16E6FA272D0545B19B3D417A /* MainViews.swift */; };
+		28128DB9A2BC0295EB76A486 /* ShortcutCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96714EC8AC4A59F3A03E009D /* ShortcutCatalog.swift */; };
 		315B50F8A222ECBC463A80C5 /* CaptureUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62357B4334A77D730CE9627E /* CaptureUITests.swift */; };
 		3A40ACCC258030D435DEFA77 /* Capture.swift in Sources */ = {isa = PBXBuildFile; fileRef = D66C9914FCB72C8C6CD4D321 /* Capture.swift */; };
 		3A629EC83B8C12CE011EB4DE /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B051ABF1F85BEC2B4F1DE2 /* NotificationScheduler.swift */; };
@@ -29,6 +31,7 @@
 		46D7F758B3BA886B1EAA54C7 /* ReminderCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1154BF985D37CBBA49CEADF /* ReminderCard.swift */; };
 		47F5868408CA4F743F0982AC /* SyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FC4E327A1C053A5D1BD42D0 /* SyncTests.swift */; };
 		48B9058043E3B0A81062F7E4 /* SyncSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FC2BCEF1028962D6849C04E /* SyncSettings.swift */; };
+		4929F6758E83D7DFBEAB0066 /* ShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB1E2DF4396C189D77EC6A1F /* ShortcutTests.swift */; };
 		496C1B942BD1468E76ED74C4 /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7F405D78F7B74AB97E248B5 /* AppShortcuts.swift */; };
 		4AEE9654FE21830624A3B648 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA3BD7FCA2F0F1DF9B6FA969 /* Models.swift */; };
 		4F1FEE9C960FDEEDDB0CF6C4 /* ShareUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9318A892539D01F2887530CE /* ShareUITests.swift */; };
@@ -56,12 +59,15 @@
 		8EBA4E6D231A36F759D21CBD /* TaskTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D68EFDF77F3AAE9CA146C8E /* TaskTransfer.swift */; };
 		8F2B4A4A8546B5F9A515CC93 /* SyncController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5D4785A9950A4EB4583FF76 /* SyncController.swift */; };
 		917AEEB1C0A6486ECBDB561D /* SourceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EF1483B6B4F3ACB38DC65E5 /* SourceCard.swift */; };
+		94612DFF2C9D087C916053A8 /* ShortcutEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2FC16473D8426A3A8313C40 /* ShortcutEditor.swift */; };
 		95955563E74A11749C0F5EF3 /* InboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F27BDC8720E282AED9E8E663 /* InboxTests.swift */; };
 		9B01861FEA221BF7FA876985 /* Capture.swift in Sources */ = {isa = PBXBuildFile; fileRef = D66C9914FCB72C8C6CD4D321 /* Capture.swift */; };
 		9DAA30BA343E7983297FA7B8 /* SourceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EF1483B6B4F3ACB38DC65E5 /* SourceCard.swift */; };
 		A66B9A48475C0D3C4962BD2D /* DoItWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54E1893F8CBE52322EB3728 /* DoItWidget.swift */; };
+		A8107E87C610144790A779E2 /* ShortcutCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96714EC8AC4A59F3A03E009D /* ShortcutCatalog.swift */; };
 		AB11AD8AB250190D690FC155 /* CommandsAndSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D44756A62E3BD01AD974118B /* CommandsAndSettings.swift */; };
 		ABD7DCCC25C82D9CA125A423 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7EE6D96505E15C2000A08248 /* Assets.xcassets */; };
+		ABFCD2C33152EB8BC23A92B6 /* GlobalShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E16D0FE684BFC5F8E9D0F2F /* GlobalShortcuts.swift */; };
 		B2D16CEBDE7DAAA16F61F142 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA3BD7FCA2F0F1DF9B6FA969 /* Models.swift */; };
 		B4A65A56AA12347C3C38C3CC /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 596A9C0E998B3F1EB73D87A7 /* ShareViewController.swift */; };
 		B50986B385F086EE601B45AC /* SyncRelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD54052907222241AA4F5DA5 /* SyncRelay.swift */; };
@@ -142,6 +148,7 @@
 		4D68EFDF77F3AAE9CA146C8E /* TaskTransfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskTransfer.swift; sourceTree = "<group>"; };
 		4E37535C8B1C8EAFB428292B /* QuickCaptureSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickCaptureSheet.swift; sourceTree = "<group>"; };
 		596A9C0E998B3F1EB73D87A7 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		5A2415C832CB5FC833FA3E9D /* MenuBarMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarMark.swift; sourceTree = "<group>"; };
 		5F47E13FC8D3F2E6CCA877D5 /* SelectionReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionReader.swift; sourceTree = "<group>"; };
 		5FC4E327A1C053A5D1BD42D0 /* SyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncTests.swift; sourceTree = "<group>"; };
 		62357B4334A77D730CE9627E /* CaptureUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureUITests.swift; sourceTree = "<group>"; };
@@ -155,9 +162,11 @@
 		8E35817F88BACAA413390A2B /* DoItUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DoItUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		9318A892539D01F2887530CE /* ShareUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareUITests.swift; sourceTree = "<group>"; };
 		951F75157F2DA4F65D6B192A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		96714EC8AC4A59F3A03E009D /* ShortcutCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutCatalog.swift; sourceTree = "<group>"; };
 		96A3E040BC582C2833774D92 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A0754BC1FFA0D1F3EEFCE72B /* AccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountTests.swift; sourceTree = "<group>"; };
 		A5D4785A9950A4EB4583FF76 /* SyncController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncController.swift; sourceTree = "<group>"; };
+		AB1E2DF4396C189D77EC6A1F /* ShortcutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutTests.swift; sourceTree = "<group>"; };
 		AD54052907222241AA4F5DA5 /* SyncRelay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncRelay.swift; sourceTree = "<group>"; };
 		AF725390A899E170CBC78376 /* DoItMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DoItMac.entitlements; sourceTree = "<group>"; };
 		B330E87DB3C1B362A99A7BD6 /* DoItMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoItMacApp.swift; sourceTree = "<group>"; };
@@ -169,6 +178,7 @@
 		CDCA75A1422F8D5C67A71433 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D1154BF985D37CBBA49CEADF /* ReminderCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderCard.swift; sourceTree = "<group>"; };
 		D141E61AC78F2E107C4C67B4 /* DoItCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DoItCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D2FC16473D8426A3A8313C40 /* ShortcutEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutEditor.swift; sourceTree = "<group>"; };
 		D44756A62E3BD01AD974118B /* CommandsAndSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandsAndSettings.swift; sourceTree = "<group>"; };
 		D66C9914FCB72C8C6CD4D321 /* Capture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Capture.swift; sourceTree = "<group>"; };
 		DA3BD7FCA2F0F1DF9B6FA969 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
@@ -225,7 +235,10 @@
 				0E16D0FE684BFC5F8E9D0F2F /* GlobalShortcuts.swift */,
 				BD504E7CDF9A1F5E83BBFE9B /* MacTaskEditor.swift */,
 				643611A96589032404488F68 /* MacWorkspace.swift */,
+				5A2415C832CB5FC833FA3E9D /* MenuBarMark.swift */,
 				5F47E13FC8D3F2E6CCA877D5 /* SelectionReader.swift */,
+				96714EC8AC4A59F3A03E009D /* ShortcutCatalog.swift */,
+				D2FC16473D8426A3A8313C40 /* ShortcutEditor.swift */,
 				ED2DF45DFDE483F592D0D031 /* TaskInspector.swift */,
 			);
 			path = DoItMac;
@@ -249,6 +262,7 @@
 			children = (
 				A0754BC1FFA0D1F3EEFCE72B /* AccountTests.swift */,
 				F27BDC8720E282AED9E8E663 /* InboxTests.swift */,
+				AB1E2DF4396C189D77EC6A1F /* ShortcutTests.swift */,
 				5FC4E327A1C053A5D1BD42D0 /* SyncTests.swift */,
 			);
 			name = Core;
@@ -504,11 +518,14 @@
 				FAA917284232E55F7A6CC035 /* AppTheme.swift in Sources */,
 				9B01861FEA221BF7FA876985 /* Capture.swift in Sources */,
 				078CA6ED990C79F2EBA29FDD /* DeviceMirror.swift in Sources */,
+				ABFCD2C33152EB8BC23A92B6 /* GlobalShortcuts.swift in Sources */,
 				95955563E74A11749C0F5EF3 /* InboxTests.swift in Sources */,
 				4AEE9654FE21830624A3B648 /* Models.swift in Sources */,
 				7A42C2DF516F19BEE6AFF53A /* NotificationScheduler.swift in Sources */,
 				1C7A0532E4EDB390EBD58137 /* ReminderCard.swift in Sources */,
 				75D6C936555190BBC0F9766E /* ReminderStore.swift in Sources */,
+				A8107E87C610144790A779E2 /* ShortcutCatalog.swift in Sources */,
+				4929F6758E83D7DFBEAB0066 /* ShortcutTests.swift in Sources */,
 				9DAA30BA343E7983297FA7B8 /* SourceCard.swift in Sources */,
 				8F2B4A4A8546B5F9A515CC93 /* SyncController.swift in Sources */,
 				76C4A4E13686DE2CFBB58DFA /* SyncRelay.swift in Sources */,
@@ -543,11 +560,14 @@
 				25FBE5FD42C06E5F8D40B180 /* GlobalShortcuts.swift in Sources */,
 				1F7B0677C01BF1E8D848DDDA /* MacTaskEditor.swift in Sources */,
 				7F23B738A41A86D0D55B6F32 /* MacWorkspace.swift in Sources */,
+				1BF1B0E37E6E841999935FF1 /* MenuBarMark.swift in Sources */,
 				DD777B6B65373BFF010057D9 /* Models.swift in Sources */,
 				3A629EC83B8C12CE011EB4DE /* NotificationScheduler.swift in Sources */,
 				46D7F758B3BA886B1EAA54C7 /* ReminderCard.swift in Sources */,
 				83FFD63CCCE467DF33155C88 /* ReminderStore.swift in Sources */,
 				513D3B83E285A93F56F03A99 /* SelectionReader.swift in Sources */,
+				28128DB9A2BC0295EB76A486 /* ShortcutCatalog.swift in Sources */,
+				94612DFF2C9D087C916053A8 /* ShortcutEditor.swift in Sources */,
 				917AEEB1C0A6486ECBDB561D /* SourceCard.swift in Sources */,
 				8B76856B5941E065F254616B /* SyncController.swift in Sources */,
 				B50986B385F086EE601B45AC /* SyncRelay.swift in Sources */,
@@ -772,7 +792,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 13;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -862,7 +882,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 12;
+				CURRENT_PROJECT_VERSION = 13;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;

@@ -16,6 +16,28 @@ enum AppTheme {
     static let separator = Color(nsColor: .separatorColor).opacity(0.65)
     static let cardStroke = Color.primary.opacity(0.10)
     static let primaryActionForeground = Color(nsColor: .windowBackgroundColor)
+    static let secondaryActionInk = Color.primary.opacity(0.74)
+    static func destructiveInk(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 1, green: 0.50, blue: 0.52) : Color(red: 0.70, green: 0.09, blue: 0.14)
+    }
+
+    // Inactive panels lose the system accent fill. Draw the fill and its ink as
+    // a pair so neither focus changes nor a light material can wash out a label.
+    struct ActionColors {
+        let fill: Color
+        let ink: Color
+
+        init(scheme: ColorScheme, enabled: Bool, pressed: Bool) {
+            let dark = scheme == .dark
+            if enabled {
+                fill = Color(white: dark ? (pressed ? 0.82 : 0.97) : (pressed ? 0.27 : 0.13))
+                ink = dark ? .black : .white
+            } else {
+                fill = Color(white: dark ? 0.25 : 0.91)
+                ink = Color(white: dark ? 0.79 : 0.33)
+            }
+        }
+    }
     #else
     static let screenBackground = Color(.systemGroupedBackground)
     static let cardBackground = Color(.secondarySystemGroupedBackground)
@@ -97,12 +119,21 @@ extension ReminderColor {
 
     var foreground: Color {
         switch self {
-        case .charcoal, .navy, .green, .indigo, .purple, .teal, .blue, .red:
+        case .charcoal, .navy, .green, .indigo, .purple, .teal:
             return .white
-        case .white, .pastelBlue, .pastelLavender, .pastelMint, .pastelPeach, .pastelGreen, .pastelPink, .pastelYellow, .pastelSage, .pastelSlate, .pastelLilac, .pastelCoral, .pastelSand:
+        case .white, .blue, .red, .gray, .pastelBlue, .pastelLavender, .pastelMint, .pastelPeach, .pastelGreen, .pastelPink, .pastelYellow, .pastelSage, .pastelSlate, .pastelLilac, .pastelCoral, .pastelSand:
             return .black
         default:
             return Color.primary
+        }
+    }
+
+    // On medium-value fills a translucent secondary label loses contrast.
+    // Keep the title and metadata legible even when the system theme flips.
+    var metadataForeground: Color {
+        switch self {
+        case .green, .teal, .blue, .red, .gray: foreground
+        default: foreground.opacity(0.78)
         }
     }
 

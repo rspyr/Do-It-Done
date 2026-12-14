@@ -33,18 +33,61 @@ struct ActionLabel: View {
 }
 
 #if os(macOS)
+extension EnvironmentValues {
+    @Entry var taskControlInk: Color? = nil
+}
+
+struct MacTaskControl: ButtonStyle {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.controlSize) private var size
+    let prominent: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        let colors = AppTheme.ActionColors(scheme: scheme, enabled: enabled, pressed: configuration.isPressed)
+        let large = size == .large || size == .extraLarge
+        let ink = prominent || !enabled ? colors.ink : (scheme == .dark ? Color.white : Color.black)
+        configuration.label
+            .font(.system(size: 13, weight: prominent ? .medium : .regular))
+            .foregroundStyle(ink)
+            .environment(\.taskControlInk, prominent ? ink : nil)
+            .padding(.horizontal, large ? 15 : 12)
+            .frame(minHeight: large ? 30 : 25)
+            .background {
+                if prominent || !enabled {
+                    Capsule().fill(colors.fill)
+                        .overlay { Capsule().strokeBorder(ink.opacity(enabled ? 0.16 : 0.21), lineWidth: 0.75) }
+                } else if #available(macOS 26.0, *) {
+                    Capsule().fill(ink.opacity(configuration.isPressed ? 0.11 : 0))
+                        .glassEffect(.regular.interactive(), in: Capsule())
+                } else {
+                    Capsule().fill(ink.opacity(configuration.isPressed ? 0.16 : 0.065))
+                        .overlay { Capsule().strokeBorder(AppTheme.cardStroke) }
+                }
+            }
+            .contentShape(Capsule())
+    }
+}
+
 struct KeyHint: View {
+    @Environment(\.taskControlInk) private var controlInk
+    @Environment(\.isEnabled) private var enabled
     let key: String
-    init(_ key: String) { self.key = key }
+    private let customInk: Color?
+    init(_ key: String, ink: Color? = nil) {
+        self.key = key
+        customInk = ink
+    }
     var body: some View {
+        let ink = customInk ?? controlInk ?? Color.primary
         Text(key)
             .font(.system(size: 11, weight: .semibold, design: .rounded))
             .monospacedDigit()
-            .foregroundStyle(.secondary)
+            .foregroundStyle(ink.opacity(controlInk == nil ? 0.78 : 1))
             .padding(.horizontal, 5)
             .frame(minWidth: 18, minHeight: 17)
-            .background(.primary.opacity(0.07), in: .rect(cornerRadius: 5))
-            .overlay { RoundedRectangle(cornerRadius: 5).strokeBorder(.primary.opacity(0.1)) }
+            .background(ink.opacity(controlInk == nil || !enabled ? 0.05 : 0.12), in: .rect(cornerRadius: 5))
+            .overlay { RoundedRectangle(cornerRadius: 5).strokeBorder(ink.opacity(controlInk == nil ? 0.11 : 0.3)) }
             .fixedSize()
             .accessibilityHidden(true)
     }
@@ -98,8 +141,19 @@ struct DecisionMenu: View {
 }
 
 struct TaskReceiptBar: View {
+    #if os(macOS)
+    @EnvironmentObject private var shortcuts: GlobalShortcuts
+    #endif
     @EnvironmentObject private var store: ReminderStore
     let receipt: TaskReceipt
+
+    private var historyKey: String? {
+        #if os(macOS)
+        shortcuts.label(.task(receipt.showsRedo && store.canRedo ? .redo : .undo))
+        #else
+        nil
+        #endif
+    }
 
     var body: some View {
         HStack(spacing: 10) {
@@ -107,9 +161,9 @@ struct TaskReceiptBar: View {
             Text(receipt.message).font(.callout.weight(.medium)).lineLimit(2)
             Spacer(minLength: 0)
             if receipt.showsRedo && store.canRedo {
-                Button { store.redo() } label: { ActionLabel("Redo", "arrow.uturn.forward", "⇧⌘Z") }
+                Button { store.redo() } label: { ActionLabel("Redo", "arrow.uturn.forward", historyKey) }
             } else if store.canUndo {
-                Button { store.undo() } label: { ActionLabel("Undo", "arrow.uturn.backward", "⌘Z") }
+                Button { store.undo() } label: { ActionLabel("Undo", "arrow.uturn.backward", historyKey) }
             }
         }
         .buttonStyle(.plain)
@@ -125,6 +179,9 @@ struct TaskReceiptBar: View {
 }
 
 struct TaskEmptyState: View {
+    #if os(macOS)
+    @EnvironmentObject private var shortcuts: GlobalShortcuts
+    #endif
     @EnvironmentObject private var store: ReminderStore
     let capture: () -> Void
 
@@ -160,7 +217,7 @@ struct TaskEmptyState: View {
                 Button("Clear filters") { store.clearFilters() }.taskGlass()
             } else if store.viewMode == .inbox {
                 #if os(macOS)
-                Button(action: capture) { ActionLabel("Quick Capture", "tray.and.arrow.down", "⌘N") }.taskGlass()
+                Button(action: capture) { ActionLabel("Quick Capture", "tray.and.arrow.down", shortcuts.label(.task(.capture))) }.taskGlass()
                 #endif
             } else if !store.viewMode.isArchive {
                 Button("Quick Capture", systemImage: "tray.and.arrow.down", action: capture).taskGlass()
@@ -170,11 +227,28 @@ struct TaskEmptyState: View {
 }
 
 struct TaskSchedulePicker: View {
+    #if os(macOS)
+    @EnvironmentObject private var shortcuts: GlobalShortcuts
+    #endif
     @EnvironmentObject private var store: ReminderStore
     @Environment(\.dismiss) private var dismiss
     let ids: Set<UUID>
     var onSave: () -> Void = {}
     @State private var date = Date().addingTimeInterval(3600)
+    private var key: String? {
+        #if os(macOS)
+        shortcuts.label(.setDate)
+        #else
+        nil
+        #endif
+    }
+    private func submit() {
+        if date > .now, store.apply(.schedule(date), to: ids) {
+            onSave()
+            dismiss()
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(ids.count == 1 ? "Schedule task" : "Schedule \(ids.count) tasks")
@@ -184,23 +258,24 @@ struct TaskSchedulePicker: View {
                 .datePickerStyle(.graphical)
                 #endif
             HStack {
-                Button("Cancel") { dismiss() }.taskGlass()
-                Spacer()
-                Button {
-                    if store.apply(.schedule(date), to: ids) {
-                        onSave()
-                        dismiss()
-                    }
-                } label: { ActionLabel("Schedule", "calendar", "↵") }
-                .taskGlass(prominent: true)
-                .disabled(date <= .now)
                 #if os(macOS)
-                .keyboardShortcut(.defaultAction)
+                Button { dismiss() } label: { ActionLabel("Cancel", "xmark", shortcuts.label(.cancelDate)) }.taskGlass()
+                #else
+                Button("Cancel") { dismiss() }.taskGlass()
                 #endif
+                Spacer()
+                Button(action: submit) { ActionLabel("Schedule", "calendar", key) }
+                    .taskGlass(prominent: true)
+                    .disabled(date <= .now)
             }
             if let message = store.saveError { Text(message).font(.caption).foregroundStyle(.red) }
         }
         .padding(AppTheme.gutter)
+        #if os(macOS)
+        .background(ShortcutResponder(scope: .schedule) { id in
+            if id == .setDate { submit() } else { dismiss() }
+        })
+        #endif
         .onAppear {
             if ids.count == 1, let current = store.task(ids.first)?.effectiveDueAt, current > Date() { date = current }
         }

@@ -2,13 +2,11 @@ import AppKit
 import SwiftUI
 
 enum DesktopSheet: Identifiable {
-    case edit(UUID?), schedule(Set<UUID>), file(Set<UUID>), commands, keys, transfer, sync
+    case edit(UUID?), schedule(Set<UUID>), keys, transfer, sync
     var id: String {
         switch self {
         case .edit(let id): "edit-\(id?.uuidString ?? "new")"
-        case .file: "file"
         case .schedule: "schedule"
-        case .commands: "commands"
         case .keys: "keys"
         case .transfer: "transfer"
         case .sync: "sync"
@@ -16,59 +14,8 @@ enum DesktopSheet: Identifiable {
     }
 }
 
-enum DesktopAction: String, Identifiable, CaseIterable {
-    case capture = "Quick Capture", new = "New reminder", edit = "Edit task", complete = "Complete"
-    case pin = "Pin", file = "File in list", later = "Later", schedule = "Schedule"
-    case snooze = "Snooze one hour", inbox = "Move to Inbox", restore = "Restore", trash = "Move to Trash"
-    case hold = "Hold reference", select = "Toggle selection", all = "Select all visible"
-    case undo = "Undo", redo = "Redo", search = "Find tasks", keys = "Keyboard shortcuts"
-    var id: String { rawValue }
-    var symbol: String {
-        switch self {
-        case .capture: "tray.and.arrow.down.fill"
-        case .new: "plus"
-        case .edit: "pencil"
-        case .complete: "checkmark.circle"
-        case .pin: "pin"
-        case .file: "tray.full"
-        case .later: "moon"
-        case .schedule: "calendar"
-        case .snooze: "clock.arrow.circlepath"
-        case .inbox: "tray.and.arrow.down"
-        case .restore: "arrow.uturn.backward.circle"
-        case .trash: "trash"
-        case .hold: "sidebar.right"
-        case .select: "checkmark.square"
-        case .all: "checklist"
-        case .undo: "arrow.uturn.backward"
-        case .redo: "arrow.uturn.forward"
-        case .search: "magnifyingglass"
-        case .keys: "keyboard"
-        }
-    }
-    var key: String {
-        switch self {
-        case .capture: "⌘N"
-        case .new: "⇧⌘N"
-        case .edit: "↵"
-        case .complete: "E"
-        case .pin: "P"
-        case .file: "M"
-        case .later: "L"
-        case .schedule: "S"
-        case .snooze: "Z"
-        case .inbox: "I"
-        case .restore: "↵"
-        case .trash: "⌘⌫"
-        case .hold: "⇧↵"
-        case .select: "X"
-        case .all: "⌘A"
-        case .undo: "⌘Z"
-        case .redo: "⇧⌘Z"
-        case .search: "⌘F"
-        case .keys: "⌘/"
-        }
-    }
+enum DesktopPicker: Equatable {
+    case commands, file(Set<UUID>)
 }
 
 @MainActor
@@ -86,9 +33,9 @@ final class DesktopController: ObservableObject {
     @Published var searching = false
     @Published var searchRequest = UUID()
     @Published var inspectorVisible = true
-    @Published var awaitingDestination = false
-    private var destinationDeadline: ContinuousClock.Instant?
-    private var monitor: Any?
+    @Published var picker: DesktopPicker?
+    @Published private(set) var prefix: KeyStroke?
+    private var sequenceTimeout: Task<Void, Never>?
 
     init() {
         store = ReminderStore()
@@ -97,12 +44,10 @@ final class DesktopController: ObservableObject {
         store.go(.inbox)
         focus = store.visibleReminders.first?.id
         capture.openTask = { [weak self] id in self?.reveal(id) }
-        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            self?.handle(event) == true ? nil : event
+        shortcuts.workspace = { [weak self] stroke, repeating, window in
+            self?.handle(stroke, repeating: repeating, in: window) ?? false
         }
     }
-
-    deinit { if let monitor { NSEvent.removeMonitor(monitor) } }
 
     var current: Reminder? { store.task(focus) }
     var targets: [Reminder] {
@@ -222,7 +167,7 @@ final class DesktopController: ObservableObject {
         case .edit: sheet = .edit(targets.first?.id)
         case .complete: decide(.complete)
         case .pin: decide(.pin(!allPinned))
-        case .file: sheet = .file(ids)
+        case .file: showPicker(.file(ids))
         case .later: decide(.later)
         case .schedule: sheet = .schedule(ids)
         case .snooze: decide(.snooze(3600))
@@ -239,55 +184,96 @@ final class DesktopController: ObservableObject {
         }
     }
 
-    private func handle(_ event: NSEvent) -> Bool {
-        // A nonactivating capture panel can resign before AppKit publishes the next key window.
-        // Restrict task shortcuts to the originating workspace, even during that handoff.
-        guard let window, (event.window ?? NSApp.keyWindow) === window, sheet == nil,
-              window.attachedSheet == nil, !editingText, NSApp.modalWindow == nil,
-              !event.modifierFlags.contains(.option), !event.modifierFlags.contains(.control) else { return false }
-        let flags = event.modifierFlags
-        let key = event.charactersIgnoringModifiers?.lowercased() ?? ""
-        if flags.contains(.command) {
-            if key == "a" { run(.all); return true }
-            if key == "z" { run(flags.contains(.shift) ? .redo : .undo); return true }
-            if event.keyCode == 51 { run(.trash); return true }
+    func showPicker(_ value: DesktopPicker?) {
+        cancelSequence()
+        if value != nil, window?.isKeyWindow != true { activate() }
+        window?.makeFirstResponder(nil)
+        var transaction = Transaction(animation: nil)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { picker = value }
+    }
+
+    func toggleCommands() { showPicker(picker == .commands ? nil : .commands) }
+
+    func syncNow() {
+        if store.sync.enabled { store.sync.sync() } else { sheet = .sync }
+    }
+
+    func cancelSequence() {
+        sequenceTimeout?.cancel()
+        sequenceTimeout = nil
+        prefix = nil
+    }
+
+    private func handle(_ stroke: KeyStroke, repeating: Bool, in origin: NSWindow?) -> Bool {
+        guard let window, origin === window, sheet == nil, window.attachedSheet == nil,
+              NSApp.modalWindow == nil, shortcuts.recording == nil else { return false }
+        if picker != nil {
+            if shortcuts.bindings[.commands] == KeyCombo(stroke),
+               !stroke.canType || !stroke.modifiers.intersection([.control, .command]).isEmpty {
+                if !repeating { showPicker(nil) }
+                return true
+            }
             return false
         }
-        if event.keyCode == 53 {
-            if awaitingDestination { awaitingDestination = false }
-            else if !selected.isEmpty { selected.removeAll() }
+        if editingText {
+            cancelSequence()
+            // Text editing, including standard Undo, Cut, Copy and Select All, wins.
+            guard !stroke.modifiers.intersection([.command, .control]).isEmpty || stroke.isFunction else { return false }
+            guard let id = shortcuts.bindings.matches(stroke, scope: .workspace).first,
+                  [.commands, .task(.capture), .task(.new), .task(.search), .task(.keys), .sync].contains(id) else { return false }
+            return repeating || perform(id)
+        }
+        if let prefix {
+            guard !repeating else { return true }
+            cancelSequence()
+            if stroke.isEscape { return true }
+            let actions = shortcuts.bindings.matches(stroke, scope: .workspace, after: prefix)
+            if actions.isEmpty { return stroke.modifiers.intersection([.command, .control]).isEmpty }
+            return performEligible(actions, repeating: false)
+        }
+
+        let candidates = shortcuts.bindings.matches(stroke, scope: .workspace)
+        if !candidates.isEmpty { return performEligible(candidates, repeating: repeating) }
+        guard !shortcuts.bindings.continuations(stroke).isEmpty else { return false }
+        if !repeating {
+            prefix = stroke
+            sequenceTimeout = Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(1400))
+                if !Task.isCancelled { self?.cancelSequence() }
+            }
+        }
+        return true
+    }
+
+    private func performEligible(_ actions: [ShortcutID], repeating: Bool) -> Bool {
+        for id in actions {
+            if case .task(let action) = id, !available(action) { continue }
+            if repeating && !id.repeats { return true }
+            return perform(id)
+        }
+        return false
+    }
+
+    @discardableResult
+    func perform(_ id: ShortcutID) -> Bool {
+        switch id {
+        case .task(let action): run(action)
+        case .commands: toggleCommands()
+        case .go(let mode), .direct(let mode): go(mode)
+        case .up, .previous: move(-1)
+        case .down, .next: move(1)
+        case .sync: syncNow()
+        case .syncSettings: sheet = .sync
+        case .transfer: sheet = .transfer
+        case .inspector: inspectorVisible.toggle()
+        case .clear:
+            if !selected.isEmpty { selected.removeAll() }
             else if searching { leaveSearch() }
             else if held != nil { held = nil }
             else { return false }
-            return true
+        default: return false
         }
-        if event.keyCode == 36 || event.keyCode == 76 {
-            run(flags.contains(.shift) ? .hold : (store.viewMode.isArchive ? .restore : .edit))
-            return true
-        }
-        guard !flags.contains(.shift) else { return false }
-        if awaitingDestination, let deadline = destinationDeadline, deadline > .now {
-            awaitingDestination = false
-            let locations: [String: AppViewMode] = ["t": .inbox, "1": .pinned, "2": .later, "d": .today, "u": .upcoming, "a": .all]
-            if let mode = locations[key] { go(mode) }
-            return true
-        }
-        if event.keyCode == 125 || key == "j" { move(1); return true }
-        if event.keyCode == 126 || key == "k" { move(-1); return true }
-        if event.isARepeat { return false }
-        if key == "g" {
-            awaitingDestination = true
-            let deadline = ContinuousClock.now.advanced(by: .milliseconds(1400))
-            destinationDeadline = deadline
-            Task { [weak self] in
-                try? await Task.sleep(until: deadline, clock: .continuous)
-                if self?.destinationDeadline == deadline { self?.awaitingDestination = false }
-            }
-            return true
-        }
-        let table: [String: DesktopAction] = ["x": .select, "e": .complete, "p": .pin, "l": .later,
-                                               "m": .file, "s": .schedule, "i": .inbox, "z": .snooze]
-        if let action = table[key] { run(action); return true }
-        return false
+        return true
     }
 }

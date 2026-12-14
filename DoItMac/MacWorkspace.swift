@@ -41,6 +41,28 @@ struct MacWorkspace: View {
             .toolbar { toolbar }
         }
         .tint(.primary)
+        .allowsHitTesting(desktop.picker == nil)
+        .accessibilityHidden(desktop.picker != nil)
+        .overlay {
+            if let picker = desktop.picker {
+                ZStack {
+                    Color.black.opacity(0.13)
+                        .ignoresSafeArea()
+                        .onTapGesture { desktop.showPicker(nil) }
+                        .accessibilityHidden(true)
+                    switch picker {
+                    case .commands: CommandPalette()
+                    case .file(let ids): FilePicker(ids: ids)
+                    }
+                }
+                .accessibilityAddTraits(.isModal)
+                .transition(.identity)
+                .transaction { transaction in
+                    transaction.animation = nil
+                    transaction.disablesAnimations = true
+                }
+            }
+        }
         .sheet(item: $desktop.sheet) { modal in
             sheetContent(modal)
                 .environmentObject(store).environmentObject(desktop).environmentObject(shortcuts)
@@ -91,7 +113,7 @@ struct MacWorkspace: View {
                 Spacer()
                 MacSyncStatus(sync: store.sync) { desktop.sheet = .sync }
                 Button { desktop.run(.keys) } label: { Image(systemName: "keyboard") }
-                    .buttonStyle(.plain).help("Keyboard shortcuts  ⌘/")
+                    .buttonStyle(.plain).help(shortcuts.title(.task(.keys), "Keyboard shortcuts"))
             }
             .padding(16).foregroundStyle(.secondary)
         }
@@ -105,17 +127,17 @@ struct MacWorkspace: View {
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
             Button { desktop.run(.search) } label: { Image(systemName: "magnifyingglass") }
-                .help("Find tasks  ⌘F").accessibilityLabel("Find tasks")
-            Button { desktop.sheet = .commands } label: { ActionLabel("Commands", "command", "⌘K") }
-                .labelStyle(.titleAndIcon).help("Commands  ⌘K")
+                .help(shortcuts.title(.task(.search), "Find tasks")).accessibilityLabel("Find tasks")
+            Button { desktop.toggleCommands() } label: { ActionLabel("Commands", "command", shortcuts.label(.commands)) }
+                .labelStyle(.titleAndIcon).help(shortcuts.title(.commands, "Commands"))
             Button { desktop.run(.new) } label: { Image(systemName: "plus") }
-                .help("New reminder  ⇧⌘N").accessibilityLabel("New reminder")
-            Button { desktop.run(.capture) } label: { ActionLabel("Quick Capture", "tray.and.arrow.down", "⌘N") }
-                .labelStyle(.titleAndIcon).help("Quick Capture  ⌘N")
+                .help(shortcuts.title(.task(.new), "New reminder")).accessibilityLabel("New reminder")
+            Button { desktop.run(.capture) } label: { ActionLabel("Quick Capture", "tray.and.arrow.down", shortcuts.label(.task(.capture))) }
+                .labelStyle(.titleAndIcon).help(shortcuts.title(.task(.capture), "Quick Capture"))
             Button {
                 desktop.inspectorVisible.toggle()
             } label: { Image(systemName: "sidebar.right") }
-            .help("Show or hide task details").accessibilityLabel("Toggle task details")
+            .help(shortcuts.title(.inspector)).accessibilityLabel("Toggle task details")
         }
     }
 
@@ -129,7 +151,7 @@ struct MacWorkspace: View {
                 Spacer(minLength: 0)
                 if !desktop.selected.isEmpty {
                     Button("\(desktop.selected.count) selected  ×") { desktop.selected.removeAll() }
-                        .taskGlass().help("Clear selection  Esc")
+                        .taskGlass().help(shortcuts.title(.clear, "Clear selection"))
                 }
                 filterMenu
             }
@@ -158,29 +180,48 @@ struct MacWorkspace: View {
                 TaskReceiptBar(receipt: receipt).padding(.horizontal, 16).padding(.vertical, 6)
             }
             if !shortcuts.problems.isEmpty {
-                SettingsLink {
+                Button { desktop.run(.keys) } label: {
                     Label("A capture shortcut needs attention", systemImage: "exclamationmark.triangle")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain).padding(.horizontal, AppTheme.gutter)
             }
-            HStack(spacing: 6) {
-                if desktop.awaitingDestination {
-                    Text("Go to").foregroundStyle(.secondary)
-                    KeyHint("T"); Text("Inbox")
-                    KeyHint("1"); Text("Pinned")
-                    KeyHint("2"); Text("Later")
-                } else {
-                    KeyHint("J K"); Text("Move")
-                    KeyHint("X"); Text("Select")
-                    Spacer()
-                    Button { desktop.run(.keys) } label: { ActionLabel("Shortcuts", "keyboard", "⌘/") }
-                        .buttonStyle(.plain)
-                }
-            }
-            .font(.caption.weight(.medium)).foregroundStyle(.secondary)
-            .padding(.horizontal, AppTheme.gutter).padding(.vertical, 12)
+            footer
         }
+    }
+
+    private var footer: some View {
+        HStack(spacing: 6) {
+            if let prefix = desktop.prefix {
+                KeyHint(prefix.label)
+                ScrollView(.horizontal) {
+                    HStack(spacing: 9) {
+                        ForEach(shortcuts.bindings.continuations(prefix)) { id in
+                            if let key = shortcuts.bindings[id].second {
+                                HStack(spacing: 4) {
+                                    KeyHint(key.label)
+                                    Text(id.name.replacingOccurrences(of: "Go to ", with: ""))
+                                }
+                            }
+                        }
+                    }
+                }.scrollIndicators(.hidden).frame(height: 21)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 5) {
+                        let move = [shortcuts.label(.down), shortcuts.label(.up)].compactMap { $0 }.joined(separator: " ")
+                        if !move.isEmpty { KeyHint(move); Text("Move") }
+                        if let select = shortcuts.label(.task(.select)) { KeyHint(select); Text("Select") }
+                    }.fixedSize()
+                    Color.clear.frame(width: 0, height: 1)
+                }
+                Spacer()
+                Button { desktop.run(.keys) } label: { ActionLabel("Shortcuts", "keyboard", shortcuts.label(.task(.keys))) }
+                    .buttonStyle(.plain)
+            }
+        }
+        .font(.caption.weight(.medium)).foregroundStyle(.secondary)
+        .padding(.horizontal, AppTheme.gutter).padding(.vertical, 12)
     }
 
     private var filterMenu: some View {
@@ -233,8 +274,6 @@ struct MacWorkspace: View {
         switch sheet {
         case .edit(let id): MacTaskEditor(item: store.task(id), listID: store.currentListID)
         case .schedule(let ids): TaskSchedulePicker(ids: ids) { desktop.selected.removeAll() }.frame(width: 412)
-        case .file(let ids): FilePicker(ids: ids)
-        case .commands: CommandPalette()
         case .keys: ShortcutGuide()
         case .transfer: TaskTransferView()
         case .sync: SyncSettings(store: store)
@@ -243,6 +282,7 @@ struct MacWorkspace: View {
 }
 
 private struct MacSyncStatus: View {
+    @EnvironmentObject private var shortcuts: GlobalShortcuts
     @ObservedObject var sync: SyncController
     var show: () -> Void
 
@@ -250,7 +290,7 @@ private struct MacSyncStatus: View {
         if sync.running { return "Syncing…" }
         if let message = sync.message { return message }
         if sync.needsUpload { return "Changes waiting to sync" }
-        return sync.enabled ? "Device sync is on. Sync now with ⌘R" : "Set up device sync"
+        return sync.enabled ? shortcuts.title(.sync, "Device sync is on. Sync now") : "Set up device sync"
     }
 
     var body: some View {

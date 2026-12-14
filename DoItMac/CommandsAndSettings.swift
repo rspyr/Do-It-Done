@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 private struct CommandChoice: Identifiable {
@@ -7,13 +8,54 @@ private struct CommandChoice: Identifiable {
     let perform: () -> Void
 }
 
+/// Enter the field as soon as the overlay is attached. A SwiftUI focus
+/// request can otherwise race the split view restoring its first responder.
+private struct PaletteInput: NSViewRepresentable {
+    let prompt: String
+    @Binding var text: String
+
+    final class Field: NSTextField, NSTextFieldDelegate {
+        var changed: ((String) -> Void)?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window else { return }
+            window.makeFirstResponder(self)
+        }
+
+        func controlTextDidChange(_ notification: Notification) {
+            changed?(stringValue)
+        }
+    }
+
+    func makeNSView(context: Context) -> Field {
+        let field = Field()
+        field.delegate = field
+        field.isBordered = false
+        field.drawsBackground = false
+        field.focusRingType = .none
+        field.usesSingleLineMode = true
+        field.font = .systemFont(ofSize: 15)
+        field.lineBreakMode = .byClipping
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return field
+    }
+
+    func updateNSView(_ field: Field, context: Context) {
+        field.placeholderString = prompt
+        field.setAccessibilityLabel(prompt)
+        field.changed = { text = $0 }
+        if field.stringValue != text { field.stringValue = text }
+    }
+}
+
 private struct CommandPicker: View {
-    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var desktop: DesktopController
+    @EnvironmentObject private var shortcuts: GlobalShortcuts
     let prompt: String
     let choices: [CommandChoice]
     @State private var query = ""
     @State private var index = 0
-    @FocusState private var focused: Bool
 
     private var results: [CommandChoice] {
         query.trimmed.isEmpty ? choices : choices.filter { $0.id.localizedStandardContains(query.trimmed) }
@@ -23,13 +65,12 @@ private struct CommandPicker: View {
         VStack(spacing: 0) {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField(prompt, text: $query)
-                    .textFieldStyle(.plain).font(.title3).focused($focused)
-                    .onSubmit {
-                        if results.indices.contains(index) { choose(results[index]) }
-                    }
+                PaletteInput(prompt: prompt, text: $query)
                     .onChange(of: query) { _, _ in index = 0 }
-                Button { dismiss() } label: { KeyHint("Esc") }.buttonStyle(.plain)
+                Button { desktop.showPicker(nil) } label: {
+                    if let label = shortcuts.label(.closePalette) { KeyHint(label) }
+                    else { Image(systemName: "xmark") }
+                }.buttonStyle(.plain).accessibilityLabel("Dismiss palette")
             }.padding(16)
             Divider()
             if results.isEmpty {
@@ -44,7 +85,7 @@ private struct CommandPicker: View {
                                         Image(systemName: choice.symbol).frame(width: 20)
                                         Text(choice.id)
                                         Spacer()
-                                        if let key = choice.key { KeyHint(key) }
+                                        if let key = choice.key { KeyHint(key, ink: index == offset ? .black : nil) }
                                     }
                                     .padding(9)
                                     .background(index == offset ? ReminderColor.pastelBlue.background : Color.clear,
@@ -62,18 +103,25 @@ private struct CommandPicker: View {
             }
         }
         .frame(width: 460, height: min(CGFloat(choices.count) * 42 + 80, 410))
-        .onKeyPress(.downArrow) { index = min(index + 1, max(0, results.count - 1)); return .handled }
-        .onKeyPress(.upArrow) { index = max(0, index - 1); return .handled }
-        .onExitCommand { dismiss() }
-        .onAppear { focused = true }
+        .background(AppTheme.elevatedBackground, in: .rect(cornerRadius: 20))
+        .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(AppTheme.cardStroke) }
+        .clipShape(.rect(cornerRadius: 20))
+        .shadow(color: .black.opacity(0.17), radius: 24, y: 8)
+        .background(ShortcutResponder(scope: .palette) { id in
+            switch id {
+            case .choose:
+                if results.indices.contains(index) { choose(results[index]) }
+            case .nextResult: index = min(index + 1, max(0, results.count - 1))
+            case .previousResult: index = max(index - 1, 0)
+            case .closePalette: desktop.showPicker(nil)
+            default: break
+            }
+        })
     }
 
     private func choose(_ choice: CommandChoice) {
-        dismiss()
-        Task { @MainActor in
-            await Task.yield()
-            choice.perform()
-        }
+        desktop.showPicker(nil)
+        choice.perform()
     }
 }
 
@@ -90,83 +138,28 @@ struct FilePicker: View {
 }
 
 struct CommandPalette: View {
+    @EnvironmentObject private var shortcuts: GlobalShortcuts
     @EnvironmentObject private var desktop: DesktopController
     @EnvironmentObject private var store: ReminderStore
     private var commands: [CommandChoice] {
         let actions = DesktopAction.allCases.filter(desktop.available).map { action in
-            CommandChoice(id: desktop.title(action), symbol: action.symbol, key: action.key) { desktop.run(action) }
+            CommandChoice(id: desktop.title(action), symbol: action.symbol, key: shortcuts.label(.task(action))) { desktop.run(action) }
         }
         let destinations = AppViewMode.allCases.map { mode in
-            CommandChoice(id: "Go to \(mode.title)", symbol: mode.symbol, key: mode.routeKey) { desktop.go(mode) }
+            CommandChoice(id: "Go to \(mode.title)", symbol: mode.symbol, key: shortcuts.label(.go(mode)) ?? shortcuts.label(.direct(mode))) { desktop.go(mode) }
         }
         let lists = store.lists.map { list in
             CommandChoice(id: "Open \(list.name)", symbol: list.symbolName) { desktop.go(.all, listID: list.id) }
         }
-        return actions + destinations + lists + [
-            CommandChoice(id: "Device sync", symbol: "arrow.triangle.2.circlepath") { desktop.sheet = .sync },
-            CommandChoice(id: "Sync now", symbol: "arrow.clockwise", key: "⌘R") {
-                if store.sync.enabled { store.sync.sync() } else { desktop.sheet = .sync }
-            },
-            CommandChoice(id: "Transfer tasks", symbol: "square.and.arrow.up") { desktop.sheet = .transfer }
+        let utilities: [(ShortcutID, String)] = [
+            (.syncSettings, "arrow.triangle.2.circlepath"), (.sync, "arrow.clockwise"),
+            (.transfer, "square.and.arrow.up"), (.inspector, "sidebar.right")
         ]
+        return actions + destinations + lists + utilities.map { id, symbol in
+            CommandChoice(id: id.name, symbol: symbol, key: shortcuts.label(id)) { desktop.perform(id) }
+        }
     }
     var body: some View { CommandPicker(prompt: "Find a command or view", choices: commands) }
-}
-
-private extension AppViewMode {
-    var routeKey: String? {
-        switch self {
-        case .inbox: "G T"
-        case .today: "G D"
-        case .upcoming: "G U"
-        case .pinned: "G 1"
-        case .later: "G 2"
-        case .all: "G A"
-        default: nil
-        }
-    }
-}
-
-struct ShortcutGuide: View {
-    @EnvironmentObject private var shortcuts: GlobalShortcuts
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(alignment: .leading) {
-            HStack {
-                Text("Keyboard shortcuts").font(.system(.title, design: .rounded, weight: .bold))
-                Spacer()
-                Button("Done") { dismiss() }.taskGlass().keyboardShortcut(.cancelAction)
-            }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 15) {
-                    Text("From any app").font(.headline)
-                    ForEach(CaptureCommand.allCases) { command in
-                        line(command.name, shortcuts.label(command) ?? "Off")
-                    }
-                    line("Save capture", "⌥↵")
-                    Divider()
-                    Text("Navigate").font(.headline)
-                    line("Commands", "⌘K")
-                    line("Sync now", "⌘R")
-                    line("Move down or up", "J K   ↓ ↑")
-                    line("Clear selection or close", "Esc")
-                    ForEach(AppViewMode.allCases) { mode in
-                        if let key = mode.routeKey { line("Go to \(mode.title)", key) }
-                    }
-                    Divider()
-                    Text("Tasks").font(.headline)
-                    ForEach(DesktopAction.allCases) { action in line(action.rawValue, action.key) }
-                }.padding(.trailing, 8)
-            }
-            Text("G starts a two-key sequence. Single letters are reserved for typing while a text field is active.")
-                .font(.caption).foregroundStyle(.secondary)
-        }
-        .padding(20).frame(width: 456, height: 490)
-    }
-    private func line(_ title: String, _ key: String) -> some View {
-        HStack { Text(title); Spacer(); KeyHint(key) }
-    }
 }
 
 struct MacPreferences: View {
@@ -177,33 +170,31 @@ struct MacPreferences: View {
     @State private var syncSettings = false
 
     var body: some View {
-        Form {
-            Section("Global shortcuts") {
-                ForEach(CaptureCommand.allCases) { command in
-                    Picker(command.name, selection: Binding(get: { shortcuts.choices[command] ?? .off },
-                                                             set: { shortcuts.choose($0, for: command) })) {
-                        ForEach(KeyChoice.allCases) { key in Text(key.rawValue).tag(key) }
-                    }
-                    if let issue = shortcuts.problems[command] {
-                        Text(issue).foregroundStyle(.orange).font(.caption)
-                    }
-                }
-                Text("Open last capture is active for six seconds after a save. Choosing ⌘L can override the address bar shortcut in browsers.")
-                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                HStack {
-                    Button("Retry shortcuts") { shortcuts.register() }
-                    Button("Restore defaults") {
-                        for command in CaptureCommand.allCases { shortcuts.choose(command.initial, for: command) }
-                    }
-                }
+        TabView {
+            Tab("Shortcuts", systemImage: "keyboard") {
+                ShortcutEditor()
+                    .environmentObject(shortcuts)
             }
+            Tab("General", systemImage: "gearshape") { general }
+        }
+        .frame(width: 552, height: 604)
+        .preferredColorScheme(store.settings.appearance.colorScheme)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            trusted = SelectionReader.isTrusted
+        }
+        .sheet(isPresented: $syncSettings) { SyncSettings(store: store) }
+        .sheet(isPresented: $transfer) { TaskTransferView().environmentObject(store) }
+    }
+
+    private var general: some View {
+        Form {
             Section("Capture privacy") {
                 HStack {
                     Label(trusted ? "Selection capture allowed" : "Accessibility is off", systemImage: "hand.raised")
                     Spacer()
                     if !trusted { Button("Allow…") { SelectionReader.requestPermission() } }
                 }
-                Text("Selection capture reads the focused app’s title, selected text and available page address. Blank capture skips those steps. No screenshots or clipboard history.")
+                Text("Modifier shortcuts cancel if you type or click. Do It Done never reads what you type in other apps. Only Capture selection asks for selected text, the app title and an available page address.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Section("General") {
@@ -221,12 +212,5 @@ struct MacPreferences: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 500, height: 584)
-        .preferredColorScheme(store.settings.appearance.colorScheme)
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            trusted = SelectionReader.isTrusted
-        }
-        .sheet(isPresented: $syncSettings) { SyncSettings(store: store) }
-        .sheet(isPresented: $transfer) { TaskTransferView().environmentObject(store) }
     }
 }
