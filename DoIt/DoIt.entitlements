@@ -18,5 +18,11 @@
 	<array>
 		<string>group.com.aaronmakhoffman.doitdone</string>
 	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+		<string>$(AppIdentifierPrefix)com.aaronmakhoffman.doitdone.capture</string>
+		<string>$(AppIdentifierPrefix)com.aaronmakhoffman.doitdone.sync</string>
+	</array>
 </dict>
 </plist>

@@ -54,8 +54,42 @@ struct StartVoiceReminderIntent: AppIntent {
     }
 }
 
+struct OpenInboxIntent: AppIntent {
+    static let title: LocalizedStringResource = "Open Inbox"
+    static let description = IntentDescription("Review captured tasks in Do It Done.")
+    static let openAppWhenRun = true
+
+    @MainActor func perform() async throws -> some IntentResult {
+        AppIntentRoute.request("inbox")
+        return .result()
+    }
+}
+
+struct QuickCaptureIntent: AppIntent {
+    static let title: LocalizedStringResource = "Quick Capture"
+    static let description = IntentDescription("Capture a task with no default deadline.")
+    static let openAppWhenRun = true
+
+    @MainActor func perform() async throws -> some IntentResult {
+        AppIntentRoute.request("capture")
+        return .result()
+    }
+}
+
 struct DoItDoneShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(
+            intent: QuickCaptureIntent(),
+            phrases: ["Quick capture in \(.applicationName)", "Capture a task in \(.applicationName)"],
+            shortTitle: "Quick Capture",
+            systemImageName: "tray.and.arrow.down"
+        )
+        AppShortcut(
+            intent: OpenInboxIntent(),
+            phrases: ["Open my inbox in \(.applicationName)"],
+            shortTitle: "Open Inbox",
+            systemImageName: "tray"
+        )
         AppShortcut(
             intent: OpenTodayRemindersIntent(),
             phrases: [

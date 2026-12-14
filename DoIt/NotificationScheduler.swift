@@ -15,7 +15,9 @@ final class NotificationPresentationDelegate: NSObject, UNUserNotificationCenter
 
 final class NotificationScheduler {
     private let center = UNUserNotificationCenter.current()
+    #if os(iOS)
     private let alarmScheduler = AlarmScheduler()
+    #endif
 
     init() {
         center.delegate = NotificationPresentationDelegate.shared
@@ -55,8 +57,12 @@ final class NotificationScheduler {
         do {
             let settings = await center.notificationSettings()
             switch settings.authorizationStatus {
-            case .authorized, .provisional, .ephemeral:
+            case .authorized, .provisional:
                 return true
+            #if os(iOS)
+            case .ephemeral:
+                return true
+            #endif
             case .denied:
                 return false
             case .notDetermined:
@@ -85,9 +91,13 @@ final class NotificationScheduler {
         guard reminder.status == .active || reminder.status == .snoozed else { return }
         guard let dueAt = reminder.effectiveDueAt else { return }
 
+        #if os(iOS)
         let alarmScheduled = reminder.isUrgent
             ? await alarmScheduler.scheduleUrgentAlarm(reminder: reminder, fireDate: dueAt)
             : false
+        #else
+        let alarmScheduled = false
+        #endif
 
         if !alarmScheduled {
             let finalDelivery: DeliveryMode = reminder.isUrgent ? .alarm : .notification
@@ -114,7 +124,9 @@ final class NotificationScheduler {
     }
 
     func cancel(reminderID: UUID) async {
+        #if os(iOS)
         await alarmScheduler.cancel(reminderID: reminderID)
+        #endif
         let prefix = reminderID.uuidString
         let pending = await center.pendingNotificationRequests()
         let identifiers = pending.map(\.identifier).filter { $0.hasPrefix(prefix) }
@@ -158,7 +170,7 @@ final class NotificationScheduler {
         do {
             try await center.add(request)
         } catch {
-            print("Failed to schedule notification for \(reminder.title): \(error)")
+            print("Failed to schedule notification")
             if shouldUseTimeSensitive {
                 await scheduleStandardFallback(reminder: reminder, stage: stage, fireDate: fireDate, content: content)
             }
@@ -186,7 +198,7 @@ final class NotificationScheduler {
         do {
             try await center.add(request)
         } catch {
-            print("Failed to schedule standard fallback notification for \(reminder.title): \(error)")
+            print("Failed to schedule standard fallback notification")
         }
     }
 

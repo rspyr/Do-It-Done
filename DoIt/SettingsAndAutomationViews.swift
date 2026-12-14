@@ -3,6 +3,8 @@ import UIKit
 import AuthenticationServices
 
 enum SettingsSheet: Identifiable {
+    case sync
+    case transfer
     case calendar
     case emails
     case automation
@@ -10,6 +12,8 @@ enum SettingsSheet: Identifiable {
 
     var id: String {
         switch self {
+        case .sync: return "sync"
+        case .transfer: return "transfer"
         case .calendar: return "calendar"
         case .emails: return "emails"
         case .automation: return "automation"
@@ -18,90 +22,10 @@ enum SettingsSheet: Identifiable {
     }
 }
 
-final class AppleSignInCoordinator: NSObject, ObservableObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
-    enum ScopeMode {
-        case accountOnly
-        case profile
-    }
-
-    @Published private(set) var isSigningIn = false
-    private var completion: ((Result<ASAuthorization, Error>) -> Void)?
-
-    func signIn(scopeMode: ScopeMode = .accountOnly, completion: @escaping (Result<ASAuthorization, Error>) -> Void) {
-        guard !isSigningIn else { return }
-        self.completion = completion
-        isSigningIn = true
-
-        let request = ASAuthorizationAppleIDProvider().createRequest()
-        request.requestedOperation = .operationLogin
-        if scopeMode == .profile {
-            request.requestedScopes = [.fullName, .email]
-        }
-
-        let controller = ASAuthorizationController(authorizationRequests: [request])
-        controller.delegate = self
-        controller.presentationContextProvider = self
-        controller.performRequests()
-    }
-
-    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
-        finish(.success(authorization))
-    }
-
-    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
-        finish(.failure(error))
-    }
-
-    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap(\.windows)
-            .first(where: \.isKeyWindow) ?? ASPresentationAnchor()
-    }
-
-    private func finish(_ result: Result<ASAuthorization, Error>) {
-        isSigningIn = false
-        completion?(result)
-        completion = nil
-    }
-}
-
-struct AppleSignInControl: UIViewRepresentable {
-    var style: ASAuthorizationAppleIDButton.Style
-    var action: () -> Void
-
-    func makeUIView(context: Context) -> ASAuthorizationAppleIDButton {
-        let button = ASAuthorizationAppleIDButton(type: .signIn, style: style)
-        button.cornerRadius = 8
-        button.addTarget(context.coordinator, action: #selector(Coordinator.didTap), for: .touchUpInside)
-        return button
-    }
-
-    func updateUIView(_ uiView: ASAuthorizationAppleIDButton, context: Context) {}
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(action: action)
-    }
-
-    final class Coordinator: NSObject {
-        var action: () -> Void
-
-        init(action: @escaping () -> Void) {
-            self.action = action
-        }
-
-        @objc func didTap() {
-            action()
-        }
-    }
-}
-
 struct SettingsView: View {
     @EnvironmentObject private var store: ReminderStore
     @Environment(\.dismiss) private var dismiss
-    @StateObject private var appleSignIn = AppleSignInCoordinator()
     @State private var sheet: SettingsSheet?
-    @State private var signInError: String?
     @State private var notificationTestMessage: String?
     @State private var isSchedulingNotificationTest = false
 
@@ -131,6 +55,10 @@ struct SettingsView: View {
         }
         .sheet(item: $sheet) { sheet in
             switch sheet {
+            case .sync:
+                SyncSettings(store: store)
+            case .transfer:
+                ScrollView { TaskTransferView().environmentObject(store) }
             case .calendar:
                 CalendarSetupView()
                     .environmentObject(store)
@@ -162,59 +90,14 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(store.settings.isSignedInWithApple ? store.settings.accountDisplayName : "Create your account")
                             .font(.subheadline.weight(.semibold))
-                        Text(store.settings.isSignedInWithApple ? "Cloud sync, backup, API, and MCP access are unlocked." : "Sign in with Apple to enable cloud sync, backup, API, and MCP access.")
+                        Text(store.settings.isSignedInWithApple ? "Signed in with Apple. Manage sync below." : "Sign in to sync tasks and lists automatically. Notes, source quotes and Trash are included. You can turn sync off in Device sync.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
 
-                if let signInError {
-                    Text(signInError)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.red)
-                }
-
-                if store.settings.isSignedInWithApple {
-                    Button {
-                        store.updateSettings {
-                            $0.appleUserIdentifier = nil
-                            $0.appleAccountEmail = nil
-                            $0.appleAccountName = nil
-                            $0.apiAccessEnabled = false
-                            $0.mcpAccessEnabled = false
-                            $0.voiceAutoCreateEnabled = false
-                            $0.syncStatus = "Local only"
-                            $0.automationLastEvent = "Signed out"
-                        }
-                    } label: {
-                        Text("Sign out")
-                            .font(.headline.weight(.semibold))
-                            .foregroundStyle(.primary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 48)
-                            .background(AppTheme.controlBackground, in: RoundedRectangle(cornerRadius: 8))
-                    }
-                    .buttonStyle(.plain)
-                } else {
-                    ZStack {
-                        AppleSignInControl(style: store.settings.appearance == .dark ? .white : .black) {
-                            signInError = nil
-                            appleSignIn.signIn(scopeMode: .accountOnly) { result in
-                                handleAppleSignIn(result)
-                            }
-                        }
-                        .allowsHitTesting(!appleSignIn.isSigningIn)
-
-                        if appleSignIn.isSigningIn {
-                            ProgressView()
-                                .controlSize(.regular)
-                                .tint(store.settings.appearance == .dark ? .black : .white)
-                        }
-                    }
-                    .frame(height: 48)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
+                AppleAccountActions(store: store, sync: store.sync)
             }
             .padding(14)
         }
@@ -339,16 +222,15 @@ struct SettingsView: View {
                 .accessibilityLabel("Send test alert")
             }
             DividerLine()
-            SettingsRow(title: "Sync across devices", subtitle: nil, systemImage: "icloud") {
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(store.settings.isSignedInWithApple ? .green : .gray)
-                        .frame(width: 7, height: 7)
-                    Text(store.settings.isSignedInWithApple ? store.settings.syncStatus : "Sign in required")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+            Button { sheet = .sync } label: {
+                DeviceSyncRow(sync: store.sync)
+            }.buttonStyle(.plain)
+            DividerLine()
+            Button { sheet = .transfer } label: {
+                SettingsRow(title: "Transfer tasks", subtitle: "Export or import a task file", systemImage: "square.and.arrow.up") {
+                    Image(systemName: "chevron.right").foregroundStyle(.secondary)
                 }
-            }
+            }.buttonStyle(.plain)
             DividerLine()
             SettingsRow(title: "Accent color", subtitle: nil, systemImage: "paintpalette") {
                 Text("Default")
@@ -433,7 +315,7 @@ struct SettingsView: View {
 
     private var automationSubtitle: String {
         guard store.settings.isSignedInWithApple else {
-            return "Sign in required for cloud sync and external access"
+            return "Sign in required for external access"
         }
         if store.settings.apiAccessEnabled || store.settings.mcpAccessEnabled {
             return "Connection details ready"
@@ -444,54 +326,6 @@ struct SettingsView: View {
     private var automationBadgeTitle: String {
         guard store.settings.isSignedInWithApple else { return "Locked" }
         return store.settings.apiAccessEnabled || store.settings.mcpAccessEnabled ? "On" : "Off"
-    }
-
-    private func handleAppleSignIn(_ result: Result<ASAuthorization, Error>) {
-        switch result {
-        case .success(let authorization):
-            guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential else {
-                signInError = "Apple sign-in did not return an account."
-                return
-            }
-            signInError = nil
-            store.updateSettings {
-                $0.appleUserIdentifier = credential.user
-                if let email = credential.email {
-                    $0.appleAccountEmail = email
-                }
-                let formattedName = PersonNameComponentsFormatter().string(from: credential.fullName ?? PersonNameComponents())
-                if !formattedName.isEmpty {
-                    $0.appleAccountName = formattedName
-                }
-                $0.syncStatus = "Cloud ready"
-                $0.automationLastEvent = "Signed in with Apple"
-            }
-        case .failure(let error):
-            signInError = appleSignInMessage(for: error)
-        }
-    }
-
-    private func appleSignInMessage(for error: Error) -> String {
-        let nsError = error as NSError
-        if nsError.domain == "com.apple.AuthenticationServices.AuthorizationError",
-           let code = ASAuthorizationError.Code(rawValue: nsError.code) {
-            switch code {
-            case .canceled:
-                return "Apple stopped sign-in before returning an account. Try again, and make sure this iPhone is signed into iCloud."
-            case .failed:
-                return "Apple sign-in failed on this device. Check iCloud sign-in and try again."
-            case .invalidResponse:
-                return "Apple returned an incomplete sign-in response. Try again."
-            case .notHandled:
-                return "Apple sign-in was not handled by iOS. Restart the app and try again."
-            case .unknown:
-                return "Apple sign-in could not complete. Try again in a moment."
-            @unknown default:
-                return "Apple sign-in could not complete. Try again in a moment."
-            }
-        }
-
-        return error.localizedDescription
     }
 
     private var aboutSection: some View {

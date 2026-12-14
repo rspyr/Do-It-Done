@@ -10,7 +10,7 @@ final class AlarmScheduler {
         do {
             return try await AlarmKitBridge.schedule(reminder: reminder, fireDate: fireDate)
         } catch {
-            print("Failed to schedule AlarmKit alarm for \(reminder.title): \(error)")
+            print("Failed to schedule AlarmKit alarm")
             return false
         }
     }

@@ -164,7 +164,7 @@ struct AddReminderSheet: View {
     }
 
     private func create() {
-        store.create(draft)
+        guard store.create(draft) else { return }
         if draft.keepOpen {
             let keepList = draft.listID
             let keepOpen = draft.keepOpen
@@ -1329,20 +1329,41 @@ struct ReminderDetailSheet: View {
                         VStack(alignment: .leading, spacing: 18) {
                             TextField("Title", text: binding(\.title, default: reminder.title))
                                 .font(.title2.weight(.bold))
+                                .disabled(!reminder.isOpen)
                                 .padding(14)
                                 .background(AppTheme.cardBackground, in: RoundedRectangle(cornerRadius: 8))
 
                             TextField("Notes", text: binding(\.notes, default: reminder.notes), axis: .vertical)
                                 .lineLimit(2...8)
+                                .disabled(!reminder.isOpen)
                                 .padding(14)
                                 .background(AppTheme.cardBackground, in: RoundedRectangle(cornerRadius: 8))
 
+                            if let source = reminder.origin {
+                                SourceCard(origin: source, onRemove: reminder.isOpen ? { self.reminder?.origin = nil } : nil)
+                            }
+                            if let message = store.saveError {
+                                Text(message).foregroundStyle(.red).font(.footnote)
+                            }
+                            if reminder.isOpen {
+                                SectionPanel {
+                                    Picker("List", selection: bindingValue(\.listID, default: reminder.listID)) {
+                                        Text("No list").tag(UUID?.none)
+                                        ForEach(store.lists) { list in Text(list.name).tag(Optional(list.id)) }
+                                    }
+                                    .pickerStyle(.menu)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(12)
+                                }
+                            }
                             if !reminder.subtasks.isEmpty {
                                 SectionPanel(title: "Subtasks") {
                                     ForEach(reminder.subtasks) { subtask in
                                         Button {
-                                            store.toggleSubtask(subtask, in: reminder)
-                                            reload()
+                                            if store.update(reminder, applying: .child(subtask.id)) {
+                                                reload()
+                                                if self.reminder?.isOpen == false { dismiss() }
+                                            }
                                         } label: {
                                             HStack {
                                                 Image(systemName: subtask.isCompleted ? "checkmark.circle.fill" : "circle")
@@ -1354,6 +1375,7 @@ struct ReminderDetailSheet: View {
                                             .padding(14)
                                         }
                                         .buttonStyle(.plain)
+                                        .disabled(!reminder.isOpen)
                                         if subtask.id != reminder.subtasks.last?.id {
                                             Divider().padding(.leading, 42)
                                         }
@@ -1361,9 +1383,14 @@ struct ReminderDetailSheet: View {
                                 }
                             }
 
-                            detailAccordion(reminder)
-
-                            actionButtons(reminder)
+                            if reminder.isOpen {
+                                detailAccordion(reminder)
+                                actionButtons(reminder)
+                            } else {
+                                Button(reminder.isComplete ? "Reopen" : "Restore from Trash") {
+                                    if store.restore(reminder) { dismiss() }
+                                }.taskGlass(prominent: true)
+                            }
                         }
                         .padding(20)
                     }
@@ -1377,11 +1404,9 @@ struct ReminderDetailSheet: View {
                 ToolbarItem(placement: .principal) { Text("Reminder").font(.headline) }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Save") {
-                        if let reminder {
-                            store.update(reminder)
-                        }
-                        dismiss()
+                        if let reminder, store.update(reminder) { dismiss() }
                     }
+                    .disabled(reminder?.title.trimmed.isEmpty != false || reminder?.isOpen != true)
                 }
             }
         }
@@ -1538,17 +1563,18 @@ struct ReminderDetailSheet: View {
     private func actionButtons(_ reminder: Reminder) -> some View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
-                Button("Snooze") {
-                    store.snooze(reminder)
-                    dismiss()
+                Button(reminder.effectiveDueAt != nil ? "Snooze" : (reminder.reviewState == .later ? "To Inbox" : "Later")) {
+                    let decision: TaskDecision = reminder.effectiveDueAt != nil
+                        ? .snooze(reminder.snoozeDefault.seconds)
+                        : (reminder.reviewState == .later ? .inbox : .later)
+                    if store.update(reminder, applying: decision) { dismiss() }
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: 46)
                 .background(AppTheme.controlBackground, in: Capsule())
 
                 Button("Complete") {
-                    store.complete(reminder)
-                    dismiss()
+                    if store.update(reminder, applying: .complete) { dismiss() }
                 }
                 .foregroundStyle(AppTheme.primaryActionForeground)
                 .frame(maxWidth: .infinity)
@@ -1558,10 +1584,9 @@ struct ReminderDetailSheet: View {
             .font(.subheadline.weight(.bold))
 
             Button(role: .destructive) {
-                store.delete(reminder)
-                dismiss()
+                if store.update(reminder, applying: .trash) { dismiss() }
             } label: {
-                Text("Delete reminder")
+                Text("Move to Trash")
                     .font(.subheadline.weight(.bold))
                     .frame(maxWidth: .infinity)
                     .frame(height: 46)

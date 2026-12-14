@@ -3,6 +3,8 @@ import WidgetKit
 
 struct DoItWidgetEntry: TimelineEntry {
     let date: Date
+    var count: Int = UserDefaults(suiteName: "group.com.aaronmakhoffman.doitdone")?.integer(forKey: "inboxCount") ?? 0
+    var inboxLabel: String { count == 0 ? "Inbox clear" : "\(count) in Inbox" }
 }
 
 struct DoItWidgetProvider: TimelineProvider {
@@ -38,7 +40,7 @@ struct DoItWidgetView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Label("Do It Done", systemImage: "checkmark.circle")
                     .font(.caption.weight(.bold))
-                Text("Today is ready")
+                Text(entry.inboxLabel)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -54,9 +56,12 @@ struct DoItWidgetView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Do It Done")
                         .font(.headline.weight(.bold))
-                    Text("Today is ready")
+                    Text(entry.inboxLabel)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                }
+                if family == .systemMedium, let url = URL(string: "doitdone://capture") {
+                    Link(destination: url) { Label("Quick Capture", systemImage: "plus.circle.fill").font(.caption.bold()) }
                 }
                 Spacer(minLength: 0)
             }
@@ -71,9 +76,10 @@ struct DoItWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: DoItWidgetProvider()) { entry in
             DoItWidgetView(entry: entry)
+                .widgetURL(URL(string: entry.count > 0 ? "doitdone://inbox" : "doitdone://today"))
         }
         .configurationDisplayName("Do It Done")
-        .description("Keep today's reminders close.")
+        .description("Open Today or review your Inbox. Quick Capture is available on the medium widget.")
         .supportedFamilies([
             .systemSmall,
             .systemMedium,

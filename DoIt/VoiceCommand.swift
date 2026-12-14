@@ -464,22 +464,22 @@ struct VoiceCommandSheet: View {
         switch preview.intent {
         case .create:
             if let draft = preview.draft {
-                store.create(draft)
+                guard store.create(draft) else { return }
                 store.setExternalWriteNote("Voice created \(draft.title)")
             }
         case .complete:
             if let target = preview.targetReminder {
-                store.complete(target)
+                guard store.complete(target) else { return }
                 store.setExternalWriteNote("Voice completed \(target.title)")
             }
         case .snooze:
             if let target = preview.targetReminder {
-                store.snooze(target, duration: preview.snoozeDuration)
+                guard store.snooze(target, duration: preview.snoozeDuration) else { return }
                 store.setExternalWriteNote("Voice snoozed \(target.title)")
             }
         case .delete:
             if let target = preview.targetReminder {
-                store.delete(target)
+                guard store.delete(target) else { return }
                 store.setExternalWriteNote("Voice deleted \(target.title)")
             }
         case .query:

@@ -15,7 +15,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -29,11 +29,13 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Do It Done schedules urgent reminders as alarms when you choose alarm-style delivery.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan a Do It Done pairing code from your Mac to turn on private task sync.</string>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>Do It Done sends reminder notifications at the times you choose.</string>
 	<key>UIApplicationSceneManifest</key>

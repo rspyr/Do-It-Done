@@ -8,23 +8,98 @@
 
 /* Begin PBXBuildFile section */
 		00D576DDFD2C1118C7317AA7 /* DoItWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 43EAB32AE3A67305B5F50FF2 /* DoItWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		02CE8368E952E54ECFC0536F /* SourceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EF1483B6B4F3ACB38DC65E5 /* SourceCard.swift */; };
+		02E342572B6FEB90EDD26B28 /* SyncRelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD54052907222241AA4F5DA5 /* SyncRelay.swift */; };
+		0744D780FC0BF3468271715F /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ABC9FB7059C6DBE42018C50 /* AppTheme.swift */; };
+		078CA6ED990C79F2EBA29FDD /* DeviceMirror.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5185DA48D2C768D02A30B2 /* DeviceMirror.swift */; };
+		081249B4D352F95423BBC70C /* AppleAccountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCC7F3E8F579F28C20AF2886 /* AppleAccountView.swift */; };
+		1816CEF954A7E0F00F5837B6 /* Triage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80352D3E6EE4069672320C3B /* Triage.swift */; };
+		1C7A0532E4EDB390EBD58137 /* ReminderCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1154BF985D37CBBA49CEADF /* ReminderCard.swift */; };
+		1ECF5328AE5597433F13E94B /* TaskControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E5EC834E155781780F9F12B /* TaskControls.swift */; };
+		1F7B0677C01BF1E8D848DDDA /* MacTaskEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD504E7CDF9A1F5E83BBFE9B /* MacTaskEditor.swift */; };
+		244535E841FC9993C8013AD9 /* SourceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EF1483B6B4F3ACB38DC65E5 /* SourceCard.swift */; };
+		25FBE5FD42C06E5F8D40B180 /* GlobalShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E16D0FE684BFC5F8E9D0F2F /* GlobalShortcuts.swift */; };
 		272676FEEBEEBF8169D3A569 /* MainViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16E6FA272D0545B19B3D417A /* MainViews.swift */; };
+		315B50F8A222ECBC463A80C5 /* CaptureUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62357B4334A77D730CE9627E /* CaptureUITests.swift */; };
+		3A40ACCC258030D435DEFA77 /* Capture.swift in Sources */ = {isa = PBXBuildFile; fileRef = D66C9914FCB72C8C6CD4D321 /* Capture.swift */; };
+		3A629EC83B8C12CE011EB4DE /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B051ABF1F85BEC2B4F1DE2 /* NotificationScheduler.swift */; };
+		3A752496B5544A11B8AA0E47 /* SyncController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5D4785A9950A4EB4583FF76 /* SyncController.swift */; };
 		426016767C2DC13F40FF3709 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ABC9FB7059C6DBE42018C50 /* AppTheme.swift */; };
 		42CEEC7BB9D0A7FB9CB78C33 /* ComposerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2013551CF6AA66394932F59 /* ComposerViews.swift */; };
+		46D7F758B3BA886B1EAA54C7 /* ReminderCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1154BF985D37CBBA49CEADF /* ReminderCard.swift */; };
+		47F5868408CA4F743F0982AC /* SyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FC4E327A1C053A5D1BD42D0 /* SyncTests.swift */; };
+		48B9058043E3B0A81062F7E4 /* SyncSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FC2BCEF1028962D6849C04E /* SyncSettings.swift */; };
 		496C1B942BD1468E76ED74C4 /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7F405D78F7B74AB97E248B5 /* AppShortcuts.swift */; };
+		4AEE9654FE21830624A3B648 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA3BD7FCA2F0F1DF9B6FA969 /* Models.swift */; };
+		4F1FEE9C960FDEEDDB0CF6C4 /* ShareUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9318A892539D01F2887530CE /* ShareUITests.swift */; };
+		513D3B83E285A93F56F03A99 /* SelectionReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F47E13FC8D3F2E6CCA877D5 /* SelectionReader.swift */; };
 		53F8CA2623ABB0CD4D14B0CA /* SettingsAndAutomationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7436B4778C2C9DA43C0D75E5 /* SettingsAndAutomationViews.swift */; };
+		55167E0DBD121738811BC55B /* QuickCaptureSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E37535C8B1C8EAFB428292B /* QuickCaptureSheet.swift */; };
 		5576E80E5D501515D70942E3 /* ReminderStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6541F0EE2DA5A51AEBC84A /* ReminderStore.swift */; };
 		58C1C95ECFD76C7471B4A043 /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B051ABF1F85BEC2B4F1DE2 /* NotificationScheduler.swift */; };
 		5C4AB73F3BC6AB79ADF59F43 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA3BD7FCA2F0F1DF9B6FA969 /* Models.swift */; };
+		5DDD3588D85669929B4A4D04 /* Triage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80352D3E6EE4069672320C3B /* Triage.swift */; };
+		5E52963D3F8B0C2302053BC5 /* DoItShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C2B7662C74EAA6C5577B23EF /* DoItShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		605870DA619A4CFA4AC79FD8 /* DesktopController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05F4E8D545699A80487640C7 /* DesktopController.swift */; };
+		66796DEFC78834256014A0D4 /* Capture.swift in Sources */ = {isa = PBXBuildFile; fileRef = D66C9914FCB72C8C6CD4D321 /* Capture.swift */; };
 		6E4E0821F3DBF103D044F2D8 /* VoiceCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = F917673ECF4BA0FC6982422D /* VoiceCommand.swift */; };
+		735099053097C2A3E2478DDA /* DeviceMirror.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5185DA48D2C768D02A30B2 /* DeviceMirror.swift */; };
+		75D6C936555190BBC0F9766E /* ReminderStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6541F0EE2DA5A51AEBC84A /* ReminderStore.swift */; };
+		76C4A4E13686DE2CFBB58DFA /* SyncRelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD54052907222241AA4F5DA5 /* SyncRelay.swift */; };
+		7A42C2DF516F19BEE6AFF53A /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B051ABF1F85BEC2B4F1DE2 /* NotificationScheduler.swift */; };
+		7F23B738A41A86D0D55B6F32 /* MacWorkspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 643611A96589032404488F68 /* MacWorkspace.swift */; };
+		810958FF2D19DDF47BACCCFB /* TaskControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E5EC834E155781780F9F12B /* TaskControls.swift */; };
+		83FFD63CCCE467DF33155C88 /* ReminderStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6541F0EE2DA5A51AEBC84A /* ReminderStore.swift */; };
+		8489FA231217A4A4D276E296 /* Capture.swift in Sources */ = {isa = PBXBuildFile; fileRef = D66C9914FCB72C8C6CD4D321 /* Capture.swift */; };
+		868CB3E5C96593962CCEE5C5 /* TaskControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E5EC834E155781780F9F12B /* TaskControls.swift */; };
+		8B76856B5941E065F254616B /* SyncController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5D4785A9950A4EB4583FF76 /* SyncController.swift */; };
+		8EBA4E6D231A36F759D21CBD /* TaskTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D68EFDF77F3AAE9CA146C8E /* TaskTransfer.swift */; };
+		8F2B4A4A8546B5F9A515CC93 /* SyncController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5D4785A9950A4EB4583FF76 /* SyncController.swift */; };
+		917AEEB1C0A6486ECBDB561D /* SourceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EF1483B6B4F3ACB38DC65E5 /* SourceCard.swift */; };
+		95955563E74A11749C0F5EF3 /* InboxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F27BDC8720E282AED9E8E663 /* InboxTests.swift */; };
+		9B01861FEA221BF7FA876985 /* Capture.swift in Sources */ = {isa = PBXBuildFile; fileRef = D66C9914FCB72C8C6CD4D321 /* Capture.swift */; };
+		9DAA30BA343E7983297FA7B8 /* SourceCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EF1483B6B4F3ACB38DC65E5 /* SourceCard.swift */; };
 		A66B9A48475C0D3C4962BD2D /* DoItWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54E1893F8CBE52322EB3728 /* DoItWidget.swift */; };
+		AB11AD8AB250190D690FC155 /* CommandsAndSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D44756A62E3BD01AD974118B /* CommandsAndSettings.swift */; };
 		ABD7DCCC25C82D9CA125A423 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7EE6D96505E15C2000A08248 /* Assets.xcassets */; };
+		B2D16CEBDE7DAAA16F61F142 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA3BD7FCA2F0F1DF9B6FA969 /* Models.swift */; };
+		B4A65A56AA12347C3C38C3CC /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 596A9C0E998B3F1EB73D87A7 /* ShareViewController.swift */; };
+		B50986B385F086EE601B45AC /* SyncRelay.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD54052907222241AA4F5DA5 /* SyncRelay.swift */; };
+		B59FAAB075EC048BC6C03A6D /* AccountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0754BC1FFA0D1F3EEFCE72B /* AccountTests.swift */; };
+		B95904E34697C1D9B8BAD673 /* CapturePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4DA605BE73F4CDD02D986AC /* CapturePanel.swift */; };
 		BC2C285801466D0D08C9DD67 /* AlarmScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D7EE58A71FFA099CE652847 /* AlarmScheduler.swift */; };
+		BF1DBEB1E7B148D18E4185BE /* DoItMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B330E87DB3C1B362A99A7BD6 /* DoItMacApp.swift */; };
+		C432EA0B1E41BD859C783277 /* TaskInspector.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED2DF45DFDE483F592D0D031 /* TaskInspector.swift */; };
+		C4B58DA8D252A8EF459DCA89 /* DeviceMirror.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5185DA48D2C768D02A30B2 /* DeviceMirror.swift */; };
+		D0522CC4A76FD9E874A0995E /* Triage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80352D3E6EE4069672320C3B /* Triage.swift */; };
+		D11065D1461D39DE9A61D919 /* SyncSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FC2BCEF1028962D6849C04E /* SyncSettings.swift */; };
+		D435333395C2005E2EABE33B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CDCA75A1422F8D5C67A71433 /* Assets.xcassets */; };
 		D5636479EFD275A5416A189F /* DoItApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37225AB28B978EC954CEC4B5 /* DoItApp.swift */; };
+		DA28C6C33D4E4F42677090F2 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ABC9FB7059C6DBE42018C50 /* AppTheme.swift */; };
+		DD777B6B65373BFF010057D9 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA3BD7FCA2F0F1DF9B6FA969 /* Models.swift */; };
 		E40B4CAAF5EF9261FDBBBE17 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 135E820B223F696D8039CE9A /* Components.swift */; };
+		EE6D9E89D0B054369F1AC501 /* SyncSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FC2BCEF1028962D6849C04E /* SyncSettings.swift */; };
+		F0E0FA79B794C2E7BD1C5A49 /* TaskTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D68EFDF77F3AAE9CA146C8E /* TaskTransfer.swift */; };
+		F602296AC3F162A413AD21DD /* TaskTransfer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D68EFDF77F3AAE9CA146C8E /* TaskTransfer.swift */; };
+		FAA917284232E55F7A6CC035 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6ABC9FB7059C6DBE42018C50 /* AppTheme.swift */; };
+		FE619019BEC746F01D7ACE0B /* ReminderCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1154BF985D37CBBA49CEADF /* ReminderCard.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		82C5E6477D95E5ED393CD185 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 89911FA436ED887FEC2AA7D4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C614E45365CA3325B5CB9227;
+			remoteInfo = DoItShare;
+		};
+		9858BC35DCF899E307267221 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 89911FA436ED887FEC2AA7D4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E746104728517C26D93E8767;
+			remoteInfo = DoIt;
+		};
 		EDCC0B33C961209EBECC404B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 89911FA436ED887FEC2AA7D4 /* Project object */;
@@ -42,6 +117,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				00D576DDFD2C1118C7317AA7 /* DoItWidget.appex in Embed Foundation Extensions */,
+				5E52963D3F8B0C2302053BC5 /* DoItShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -49,29 +125,74 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		05F4E8D545699A80487640C7 /* DesktopController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopController.swift; sourceTree = "<group>"; };
+		0E16D0FE684BFC5F8E9D0F2F /* GlobalShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlobalShortcuts.swift; sourceTree = "<group>"; };
+		0EF1483B6B4F3ACB38DC65E5 /* SourceCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceCard.swift; sourceTree = "<group>"; };
 		135E820B223F696D8039CE9A /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		16E6FA272D0545B19B3D417A /* MainViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViews.swift; sourceTree = "<group>"; };
 		1BC6E32C56B844528ABCA2DA /* DoItWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DoItWidget.entitlements; sourceTree = "<group>"; };
+		2E5EC834E155781780F9F12B /* TaskControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskControls.swift; sourceTree = "<group>"; };
+		2FC2BCEF1028962D6849C04E /* SyncSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncSettings.swift; sourceTree = "<group>"; };
 		37225AB28B978EC954CEC4B5 /* DoItApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoItApp.swift; sourceTree = "<group>"; };
 		3D7EE58A71FFA099CE652847 /* AlarmScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmScheduler.swift; sourceTree = "<group>"; };
+		4125139EA6AD3BA46434ABCD /* DoItMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DoItMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		43EAB32AE3A67305B5F50FF2 /* DoItWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = DoItWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		48E4DE6AE73A0AD65DAA50C5 /* DoIt.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DoIt.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D5185DA48D2C768D02A30B2 /* DeviceMirror.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceMirror.swift; sourceTree = "<group>"; };
+		4D68EFDF77F3AAE9CA146C8E /* TaskTransfer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskTransfer.swift; sourceTree = "<group>"; };
+		4E37535C8B1C8EAFB428292B /* QuickCaptureSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickCaptureSheet.swift; sourceTree = "<group>"; };
+		596A9C0E998B3F1EB73D87A7 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		5F47E13FC8D3F2E6CCA877D5 /* SelectionReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionReader.swift; sourceTree = "<group>"; };
+		5FC4E327A1C053A5D1BD42D0 /* SyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncTests.swift; sourceTree = "<group>"; };
+		62357B4334A77D730CE9627E /* CaptureUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureUITests.swift; sourceTree = "<group>"; };
+		643611A96589032404488F68 /* MacWorkspace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWorkspace.swift; sourceTree = "<group>"; };
 		6ABC9FB7059C6DBE42018C50 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		7436B4778C2C9DA43C0D75E5 /* SettingsAndAutomationViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAndAutomationViews.swift; sourceTree = "<group>"; };
 		7EE6D96505E15C2000A08248 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		80352D3E6EE4069672320C3B /* Triage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Triage.swift; sourceTree = "<group>"; };
 		89C999268C177C3748FC9487 /* DoIt.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DoIt.entitlements; sourceTree = "<group>"; };
 		8A15B64E332B101182AA1D0B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		8E35817F88BACAA413390A2B /* DoItUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DoItUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9318A892539D01F2887530CE /* ShareUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareUITests.swift; sourceTree = "<group>"; };
+		951F75157F2DA4F65D6B192A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		96A3E040BC582C2833774D92 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A0754BC1FFA0D1F3EEFCE72B /* AccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountTests.swift; sourceTree = "<group>"; };
+		A5D4785A9950A4EB4583FF76 /* SyncController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncController.swift; sourceTree = "<group>"; };
+		AD54052907222241AA4F5DA5 /* SyncRelay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncRelay.swift; sourceTree = "<group>"; };
+		AF725390A899E170CBC78376 /* DoItMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DoItMac.entitlements; sourceTree = "<group>"; };
+		B330E87DB3C1B362A99A7BD6 /* DoItMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoItMacApp.swift; sourceTree = "<group>"; };
+		B4DA605BE73F4CDD02D986AC /* CapturePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturePanel.swift; sourceTree = "<group>"; };
 		B7F405D78F7B74AB97E248B5 /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
+		B8C1582BBF11DB381286ADC7 /* DoItShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DoItShare.entitlements; sourceTree = "<group>"; };
+		BD504E7CDF9A1F5E83BBFE9B /* MacTaskEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacTaskEditor.swift; sourceTree = "<group>"; };
+		C2B7662C74EAA6C5577B23EF /* DoItShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = DoItShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		CDCA75A1422F8D5C67A71433 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D1154BF985D37CBBA49CEADF /* ReminderCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderCard.swift; sourceTree = "<group>"; };
+		D141E61AC78F2E107C4C67B4 /* DoItCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DoItCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D44756A62E3BD01AD974118B /* CommandsAndSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandsAndSettings.swift; sourceTree = "<group>"; };
+		D66C9914FCB72C8C6CD4D321 /* Capture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Capture.swift; sourceTree = "<group>"; };
 		DA3BD7FCA2F0F1DF9B6FA969 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		DCC7F3E8F579F28C20AF2886 /* AppleAccountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAccountView.swift; sourceTree = "<group>"; };
 		E2013551CF6AA66394932F59 /* ComposerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComposerViews.swift; sourceTree = "<group>"; };
 		E7B051ABF1F85BEC2B4F1DE2 /* NotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationScheduler.swift; sourceTree = "<group>"; };
+		ED2DF45DFDE483F592D0D031 /* TaskInspector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskInspector.swift; sourceTree = "<group>"; };
 		ED6541F0EE2DA5A51AEBC84A /* ReminderStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderStore.swift; sourceTree = "<group>"; };
+		F27BDC8720E282AED9E8E663 /* InboxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxTests.swift; sourceTree = "<group>"; };
 		F54E1893F8CBE52322EB3728 /* DoItWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoItWidget.swift; sourceTree = "<group>"; };
 		F917673ECF4BA0FC6982422D /* VoiceCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceCommand.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		152A96CEB3A5C85F6280CAEC /* DoItShare */ = {
+			isa = PBXGroup;
+			children = (
+				B8C1582BBF11DB381286ADC7 /* DoItShare.entitlements */,
+				951F75157F2DA4F65D6B192A /* Info.plist */,
+				596A9C0E998B3F1EB73D87A7 /* ShareViewController.swift */,
+			);
+			path = DoItShare;
+			sourceTree = "<group>";
+		};
 		30BFFBA30BABA09959623060 /* DoItWidget */ = {
 			isa = PBXGroup;
 			children = (
@@ -82,19 +203,80 @@
 			path = DoItWidget;
 			sourceTree = "<group>";
 		};
+		3B15B31278D67170832F0308 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				62357B4334A77D730CE9627E /* CaptureUITests.swift */,
+				9318A892539D01F2887530CE /* ShareUITests.swift */,
+			);
+			name = iOS;
+			path = Tests/iOS;
+			sourceTree = "<group>";
+		};
+		420937FD9D83DF38FD0E28E8 /* DoItMac */ = {
+			isa = PBXGroup;
+			children = (
+				CDCA75A1422F8D5C67A71433 /* Assets.xcassets */,
+				B4DA605BE73F4CDD02D986AC /* CapturePanel.swift */,
+				D44756A62E3BD01AD974118B /* CommandsAndSettings.swift */,
+				05F4E8D545699A80487640C7 /* DesktopController.swift */,
+				AF725390A899E170CBC78376 /* DoItMac.entitlements */,
+				B330E87DB3C1B362A99A7BD6 /* DoItMacApp.swift */,
+				0E16D0FE684BFC5F8E9D0F2F /* GlobalShortcuts.swift */,
+				BD504E7CDF9A1F5E83BBFE9B /* MacTaskEditor.swift */,
+				643611A96589032404488F68 /* MacWorkspace.swift */,
+				5F47E13FC8D3F2E6CCA877D5 /* SelectionReader.swift */,
+				ED2DF45DFDE483F592D0D031 /* TaskInspector.swift */,
+			);
+			path = DoItMac;
+			sourceTree = "<group>";
+		};
 		5C84711073FAF520923A663D /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				48E4DE6AE73A0AD65DAA50C5 /* DoIt.app */,
+				D141E61AC78F2E107C4C67B4 /* DoItCoreTests.xctest */,
+				4125139EA6AD3BA46434ABCD /* DoItMac.app */,
+				C2B7662C74EAA6C5577B23EF /* DoItShare.appex */,
+				8E35817F88BACAA413390A2B /* DoItUITests.xctest */,
 				43EAB32AE3A67305B5F50FF2 /* DoItWidget.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		9BF5CD6B3EC0A7B44E10DD38 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				A0754BC1FFA0D1F3EEFCE72B /* AccountTests.swift */,
+				F27BDC8720E282AED9E8E663 /* InboxTests.swift */,
+				5FC4E327A1C053A5D1BD42D0 /* SyncTests.swift */,
+			);
+			name = Core;
+			path = Tests/Core;
+			sourceTree = "<group>";
+		};
+		A2351D89C47BC5C3F9931D2D /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				D66C9914FCB72C8C6CD4D321 /* Capture.swift */,
+				4D5185DA48D2C768D02A30B2 /* DeviceMirror.swift */,
+				D1154BF985D37CBBA49CEADF /* ReminderCard.swift */,
+				0EF1483B6B4F3ACB38DC65E5 /* SourceCard.swift */,
+				A5D4785A9950A4EB4583FF76 /* SyncController.swift */,
+				AD54052907222241AA4F5DA5 /* SyncRelay.swift */,
+				2FC2BCEF1028962D6849C04E /* SyncSettings.swift */,
+				2E5EC834E155781780F9F12B /* TaskControls.swift */,
+				4D68EFDF77F3AAE9CA146C8E /* TaskTransfer.swift */,
+				80352D3E6EE4069672320C3B /* Triage.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 		FDFC04DBA7EF906B84441C23 /* DoIt */ = {
 			isa = PBXGroup;
 			children = (
 				3D7EE58A71FFA099CE652847 /* AlarmScheduler.swift */,
+				DCC7F3E8F579F28C20AF2886 /* AppleAccountView.swift */,
 				B7F405D78F7B74AB97E248B5 /* AppShortcuts.swift */,
 				6ABC9FB7059C6DBE42018C50 /* AppTheme.swift */,
 				7EE6D96505E15C2000A08248 /* Assets.xcassets */,
@@ -106,6 +288,7 @@
 				16E6FA272D0545B19B3D417A /* MainViews.swift */,
 				DA3BD7FCA2F0F1DF9B6FA969 /* Models.swift */,
 				E7B051ABF1F85BEC2B4F1DE2 /* NotificationScheduler.swift */,
+				4E37535C8B1C8EAFB428292B /* QuickCaptureSheet.swift */,
 				ED6541F0EE2DA5A51AEBC84A /* ReminderStore.swift */,
 				7436B4778C2C9DA43C0D75E5 /* SettingsAndAutomationViews.swift */,
 				F917673ECF4BA0FC6982422D /* VoiceCommand.swift */,
@@ -116,8 +299,13 @@
 		FFC2F2533AE18D262246F35A = {
 			isa = PBXGroup;
 			children = (
+				9BF5CD6B3EC0A7B44E10DD38 /* Core */,
 				FDFC04DBA7EF906B84441C23 /* DoIt */,
+				420937FD9D83DF38FD0E28E8 /* DoItMac */,
+				152A96CEB3A5C85F6280CAEC /* DoItShare */,
 				30BFFBA30BABA09959623060 /* DoItWidget */,
+				3B15B31278D67170832F0308 /* iOS */,
+				A2351D89C47BC5C3F9931D2D /* Shared */,
 				5C84711073FAF520923A663D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -142,6 +330,59 @@
 			productReference = 43EAB32AE3A67305B5F50FF2 /* DoItWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		5009EDA4CA637A9BA5AC24E0 /* DoItMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0B497B60CD8633E704D1AC3A /* Build configuration list for PBXNativeTarget "DoItMac" */;
+			buildPhases = (
+				92E36D8FB8C2AD153B9C8013 /* Sources */,
+				6C57A93494DF7E0524CFB585 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DoItMac;
+			packageProductDependencies = (
+			);
+			productName = DoItMac;
+			productReference = 4125139EA6AD3BA46434ABCD /* DoItMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+		70B7108330F71CE1F1580565 /* DoItUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 86C9E4AC8EC01C1BBB24CFCC /* Build configuration list for PBXNativeTarget "DoItUITests" */;
+			buildPhases = (
+				34C5A33EE1C6E47828358B78 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4C72901EBA1582CF1955ABBA /* PBXTargetDependency */,
+			);
+			name = DoItUITests;
+			packageProductDependencies = (
+			);
+			productName = DoItUITests;
+			productReference = 8E35817F88BACAA413390A2B /* DoItUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		C614E45365CA3325B5CB9227 /* DoItShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5C3DCFC0F25B5351FC41361D /* Build configuration list for PBXNativeTarget "DoItShare" */;
+			buildPhases = (
+				DD507705DAC8FD6D3BDE006C /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DoItShare;
+			packageProductDependencies = (
+			);
+			productName = DoItShare;
+			productReference = C2B7662C74EAA6C5577B23EF /* DoItShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		E746104728517C26D93E8767 /* DoIt */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 62FDF56EC6D08034FE717396 /* Build configuration list for PBXNativeTarget "DoIt" */;
@@ -154,6 +395,7 @@
 			);
 			dependencies = (
 				B0FDEEB397A12D58958FBA23 /* PBXTargetDependency */,
+				F492781ABD060833440D9398 /* PBXTargetDependency */,
 			);
 			name = DoIt;
 			packageProductDependencies = (
@@ -161,6 +403,23 @@
 			productName = DoIt;
 			productReference = 48E4DE6AE73A0AD65DAA50C5 /* DoIt.app */;
 			productType = "com.apple.product-type.application";
+		};
+		ECA52D81501D05F26C276EA1 /* DoItCoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0DAAFCDF8E969F3F8528A2DE /* Build configuration list for PBXNativeTarget "DoItCoreTests" */;
+			buildPhases = (
+				0B66005F4BF8E803A63B4D96 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DoItCoreTests;
+			packageProductDependencies = (
+			);
+			productName = DoItCoreTests;
+			productReference = D141E61AC78F2E107C4C67B4 /* DoItCoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -172,6 +431,18 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					26743D10F217C56E4C46462D = {
+						DevelopmentTeam = KKG4DK653S;
+						ProvisioningStyle = Automatic;
+					};
+					5009EDA4CA637A9BA5AC24E0 = {
+						DevelopmentTeam = KKG4DK653S;
+						ProvisioningStyle = Manual;
+					};
+					70B7108330F71CE1F1580565 = {
+						DevelopmentTeam = KKG4DK653S;
+						TestTargetID = E746104728517C26D93E8767;
+					};
+					C614E45365CA3325B5CB9227 = {
 						DevelopmentTeam = KKG4DK653S;
 						ProvisioningStyle = Automatic;
 					};
@@ -196,6 +467,10 @@
 			projectRoot = "";
 			targets = (
 				E746104728517C26D93E8767 /* DoIt */,
+				ECA52D81501D05F26C276EA1 /* DoItCoreTests */,
+				5009EDA4CA637A9BA5AC24E0 /* DoItMac */,
+				C614E45365CA3325B5CB9227 /* DoItShare */,
+				70B7108330F71CE1F1580565 /* DoItUITests */,
 				26743D10F217C56E4C46462D /* DoItWidget */,
 			);
 		};
@@ -210,9 +485,80 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6C57A93494DF7E0524CFB585 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D435333395C2005E2EABE33B /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		0B66005F4BF8E803A63B4D96 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B59FAAB075EC048BC6C03A6D /* AccountTests.swift in Sources */,
+				FAA917284232E55F7A6CC035 /* AppTheme.swift in Sources */,
+				9B01861FEA221BF7FA876985 /* Capture.swift in Sources */,
+				078CA6ED990C79F2EBA29FDD /* DeviceMirror.swift in Sources */,
+				95955563E74A11749C0F5EF3 /* InboxTests.swift in Sources */,
+				4AEE9654FE21830624A3B648 /* Models.swift in Sources */,
+				7A42C2DF516F19BEE6AFF53A /* NotificationScheduler.swift in Sources */,
+				1C7A0532E4EDB390EBD58137 /* ReminderCard.swift in Sources */,
+				75D6C936555190BBC0F9766E /* ReminderStore.swift in Sources */,
+				9DAA30BA343E7983297FA7B8 /* SourceCard.swift in Sources */,
+				8F2B4A4A8546B5F9A515CC93 /* SyncController.swift in Sources */,
+				76C4A4E13686DE2CFBB58DFA /* SyncRelay.swift in Sources */,
+				EE6D9E89D0B054369F1AC501 /* SyncSettings.swift in Sources */,
+				47F5868408CA4F743F0982AC /* SyncTests.swift in Sources */,
+				1ECF5328AE5597433F13E94B /* TaskControls.swift in Sources */,
+				F602296AC3F162A413AD21DD /* TaskTransfer.swift in Sources */,
+				1816CEF954A7E0F00F5837B6 /* Triage.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		34C5A33EE1C6E47828358B78 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				315B50F8A222ECBC463A80C5 /* CaptureUITests.swift in Sources */,
+				4F1FEE9C960FDEEDDB0CF6C4 /* ShareUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		92E36D8FB8C2AD153B9C8013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DA28C6C33D4E4F42677090F2 /* AppTheme.swift in Sources */,
+				66796DEFC78834256014A0D4 /* Capture.swift in Sources */,
+				B95904E34697C1D9B8BAD673 /* CapturePanel.swift in Sources */,
+				AB11AD8AB250190D690FC155 /* CommandsAndSettings.swift in Sources */,
+				605870DA619A4CFA4AC79FD8 /* DesktopController.swift in Sources */,
+				C4B58DA8D252A8EF459DCA89 /* DeviceMirror.swift in Sources */,
+				BF1DBEB1E7B148D18E4185BE /* DoItMacApp.swift in Sources */,
+				25FBE5FD42C06E5F8D40B180 /* GlobalShortcuts.swift in Sources */,
+				1F7B0677C01BF1E8D848DDDA /* MacTaskEditor.swift in Sources */,
+				7F23B738A41A86D0D55B6F32 /* MacWorkspace.swift in Sources */,
+				DD777B6B65373BFF010057D9 /* Models.swift in Sources */,
+				3A629EC83B8C12CE011EB4DE /* NotificationScheduler.swift in Sources */,
+				46D7F758B3BA886B1EAA54C7 /* ReminderCard.swift in Sources */,
+				83FFD63CCCE467DF33155C88 /* ReminderStore.swift in Sources */,
+				513D3B83E285A93F56F03A99 /* SelectionReader.swift in Sources */,
+				917AEEB1C0A6486ECBDB561D /* SourceCard.swift in Sources */,
+				8B76856B5941E065F254616B /* SyncController.swift in Sources */,
+				B50986B385F086EE601B45AC /* SyncRelay.swift in Sources */,
+				D11065D1461D39DE9A61D919 /* SyncSettings.swift in Sources */,
+				868CB3E5C96593962CCEE5C5 /* TaskControls.swift in Sources */,
+				C432EA0B1E41BD859C783277 /* TaskInspector.swift in Sources */,
+				8EBA4E6D231A36F759D21CBD /* TaskTransfer.swift in Sources */,
+				D0522CC4A76FD9E874A0995E /* Triage.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		93947D48970503B01E3BCFC1 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -220,14 +566,26 @@
 				BC2C285801466D0D08C9DD67 /* AlarmScheduler.swift in Sources */,
 				496C1B942BD1468E76ED74C4 /* AppShortcuts.swift in Sources */,
 				426016767C2DC13F40FF3709 /* AppTheme.swift in Sources */,
+				081249B4D352F95423BBC70C /* AppleAccountView.swift in Sources */,
+				8489FA231217A4A4D276E296 /* Capture.swift in Sources */,
 				E40B4CAAF5EF9261FDBBBE17 /* Components.swift in Sources */,
 				42CEEC7BB9D0A7FB9CB78C33 /* ComposerViews.swift in Sources */,
+				735099053097C2A3E2478DDA /* DeviceMirror.swift in Sources */,
 				D5636479EFD275A5416A189F /* DoItApp.swift in Sources */,
 				272676FEEBEEBF8169D3A569 /* MainViews.swift in Sources */,
 				5C4AB73F3BC6AB79ADF59F43 /* Models.swift in Sources */,
 				58C1C95ECFD76C7471B4A043 /* NotificationScheduler.swift in Sources */,
+				55167E0DBD121738811BC55B /* QuickCaptureSheet.swift in Sources */,
+				FE619019BEC746F01D7ACE0B /* ReminderCard.swift in Sources */,
 				5576E80E5D501515D70942E3 /* ReminderStore.swift in Sources */,
 				53F8CA2623ABB0CD4D14B0CA /* SettingsAndAutomationViews.swift in Sources */,
+				02CE8368E952E54ECFC0536F /* SourceCard.swift in Sources */,
+				3A752496B5544A11B8AA0E47 /* SyncController.swift in Sources */,
+				02E342572B6FEB90EDD26B28 /* SyncRelay.swift in Sources */,
+				48B9058043E3B0A81062F7E4 /* SyncSettings.swift in Sources */,
+				810958FF2D19DDF47BACCCFB /* TaskControls.swift in Sources */,
+				F0E0FA79B794C2E7BD1C5A49 /* TaskTransfer.swift in Sources */,
+				5DDD3588D85669929B4A4D04 /* Triage.swift in Sources */,
 				6E4E0821F3DBF103D044F2D8 /* VoiceCommand.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -240,17 +598,146 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		DD507705DAC8FD6D3BDE006C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0744D780FC0BF3468271715F /* AppTheme.swift in Sources */,
+				3A40ACCC258030D435DEFA77 /* Capture.swift in Sources */,
+				B2D16CEBDE7DAAA16F61F142 /* Models.swift in Sources */,
+				B4A65A56AA12347C3C38C3CC /* ShareViewController.swift in Sources */,
+				244535E841FC9993C8013AD9 /* SourceCard.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		4C72901EBA1582CF1955ABBA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E746104728517C26D93E8767 /* DoIt */;
+			targetProxy = 9858BC35DCF899E307267221 /* PBXContainerItemProxy */;
+		};
 		B0FDEEB397A12D58958FBA23 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 26743D10F217C56E4C46462D /* DoItWidget */;
 			targetProxy = EDCC0B33C961209EBECC404B /* PBXContainerItemProxy */;
 		};
+		F492781ABD060833440D9398 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C614E45365CA3325B5CB9227 /* DoItShare */;
+			targetProxy = 82C5E6477D95E5ED393CD185 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		220ADF3F6770BC2931AE8584 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = DoItShare/DoItShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = KKG4DK653S;
+				INFOPLIST_FILE = DoItShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aaronmakhoffman.doitdone.share;
+				PRODUCT_NAME = "Do It Done Share";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		2C367A8BE8671DA31D06A8B5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aaronmakhoffman.doitdone.coretests;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) CORE_TESTS";
+			};
+			name = Debug;
+		};
+		49CCBFB4C0774FEF5D75B7EF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = DoItShare/DoItShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = KKG4DK653S;
+				INFOPLIST_FILE = DoItShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aaronmakhoffman.doitdone.share;
+				PRODUCT_NAME = "Do It Done Share";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		4BAA75AB35D9F6A58648E248 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = MacIcon;
+				CODE_SIGN_ENTITLEMENTS = DoItMac/DoItMac.entitlements;
+				CODE_SIGN_IDENTITY = "Developer ID Application";
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = KKG4DK653S;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				OTHER_CODE_SIGN_FLAGS = "--timestamp";
+				PRODUCT_BUNDLE_IDENTIFIER = com.aaronmakhoffman.doitdone.mac;
+				PRODUCT_NAME = "Do It Done";
+				PROVISIONING_PROFILE_SPECIFIER = "Do It Done Mac Developer ID 2026-12";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		5960DE5DFD21E67CEE0BAC85 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				DEVELOPMENT_TEAM = KKG4DK653S;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aaronmakhoffman.doitdone.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = DoIt;
+			};
+			name = Release;
+		};
 		5FE88192A68F64F93EFFB08E /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -285,7 +772,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -302,7 +789,6 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
@@ -376,7 +862,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -400,10 +886,32 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A3EE000019FCC9D6E8A3AF22 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = MacIcon;
+				CODE_SIGN_IDENTITY = "Developer ID Application";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = KKG4DK653S;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aaronmakhoffman.doitdone.mac.qa;
+				PRODUCT_NAME = "Do It Done QA";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Debug;
 		};
@@ -434,7 +942,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.aaronmakhoffman.doitdone;
 				PRODUCT_NAME = "Do It Done";
-				SDKROOT = iphonesimulator;
+				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -463,6 +971,42 @@
 			};
 			name = Release;
 		};
+		E56B0CC83605FC5E0079F353 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.aaronmakhoffman.doitdone.coretests;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) CORE_TESTS";
+			};
+			name = Release;
+		};
+		EC88607C5C1F9166028064CA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				DEVELOPMENT_TEAM = KKG4DK653S;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.aaronmakhoffman.doitdone.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = DoIt;
+			};
+			name = Debug;
+		};
 		F719B10DF405A9C8677FFBAB /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -479,7 +1023,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.aaronmakhoffman.doitdone.widget;
 				PRODUCT_NAME = "Do It Done Widget";
-				SDKROOT = iphonesimulator;
+				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -498,6 +1042,24 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		0B497B60CD8633E704D1AC3A /* Build configuration list for PBXNativeTarget "DoItMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A3EE000019FCC9D6E8A3AF22 /* Debug */,
+				4BAA75AB35D9F6A58648E248 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		0DAAFCDF8E969F3F8528A2DE /* Build configuration list for PBXNativeTarget "DoItCoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2C367A8BE8671DA31D06A8B5 /* Debug */,
+				E56B0CC83605FC5E0079F353 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		2843C1872029FAF274174C8D /* Build configuration list for PBXNativeTarget "DoItWidget" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -507,11 +1069,29 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		5C3DCFC0F25B5351FC41361D /* Build configuration list for PBXNativeTarget "DoItShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				220ADF3F6770BC2931AE8584 /* Debug */,
+				49CCBFB4C0774FEF5D75B7EF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		62FDF56EC6D08034FE717396 /* Build configuration list for PBXNativeTarget "DoIt" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AB7F8EF46E1CFEB5D968A4D6 /* Debug */,
 				785ED71DDF1915F084E7347E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		86C9E4AC8EC01C1BBB24CFCC /* Build configuration list for PBXNativeTarget "DoItUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EC88607C5C1F9166028064CA /* Debug */,
+				5960DE5DFD21E67CEE0BAC85 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

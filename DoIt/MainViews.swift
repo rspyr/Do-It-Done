@@ -1,143 +1,265 @@
 import SwiftUI
+import AuthenticationServices
 
 enum AppSheet: Identifiable, Hashable {
-    case composer
-    case voice
-    case calendar
-    case settings
-    case lists
-    case history
+    case composer, voice, calendar, settings, lists, history
     case detail(UUID)
+    case capture(CaptureDraft)
+    case schedule(Set<UUID>)
 
     var id: String {
         switch self {
-        case .composer:
-            return "composer"
-        case .voice:
-            return "voice"
-        case .calendar:
-            return "calendar"
-        case .settings:
-            return "settings"
-        case .lists:
-            return "lists"
-        case .history:
-            return "history"
-        case .detail(let id):
-            return "detail-\(id.uuidString)"
+        case .composer: "composer"
+        case .voice: "voice"
+        case .calendar: "calendar"
+        case .settings: "settings"
+        case .lists: "lists"
+        case .history: "history"
+        case .detail(let id): "detail-\(id)"
+        case .capture(let draft): "capture-\(draft.id)"
+        case .schedule(let ids): "schedule-\(ids.count)"
         }
     }
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.id == rhs.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
 struct ReminderListScreen: View {
     @EnvironmentObject private var store: ReminderStore
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sheet: AppSheet?
     @State private var isSearching = false
     @State private var didHandleLaunchRoute = false
+    @State private var selecting = false
+    @State private var selected: Set<UUID> = []
+    @State private var previewID: UUID?
+    @State private var pendingRoute: String?
+    @AppStorage("hideEmailSetup") private var hideEmailSetup = false
+
+    private var rows: [Reminder] { store.visibleReminders }
+    private var picked: [Reminder] { rows.filter { selected.contains($0.id) } }
+    private var mainModes: [AppViewMode] { [.inbox, .today, .upcoming] }
 
     var body: some View {
         NavigationStack {
-            ZStack(alignment: .bottomTrailing) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        header
-
-                        if isSearching {
-                            searchField
-                                .transition(.move(edge: .top).combined(with: .opacity))
-                        }
-
-                        if store.viewMode == .today {
-                            emailPrompt
-                        }
-
-                        reminderList
+            GeometryReader { proxy in
+                let sideBySide = proxy.size.width >= 850
+                HStack(spacing: 0) {
+                    taskList(sideBySide: sideBySide)
+                        .safeAreaInset(edge: .bottom, spacing: 0) { bottomControls }
+                    if sideBySide, let task = store.task(previewID), !selecting {
+                        Divider()
+                        preview(task).frame(width: min(400, proxy.size.width * 0.4))
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 20)
-                    .padding(.bottom, 112)
                 }
-                .background(AppTheme.screenBackground)
-
-                floatingActions
-                    .padding(.trailing, 20)
-                    .padding(.bottom, 20)
             }
+            .background(AppTheme.screenBackground)
             .toolbar(.hidden, for: .navigationBar)
         }
-        .sheet(item: $sheet) { destination in
+        .sheet(item: $sheet, onDismiss: presentPendingRoute) { destination in
             sheetView(destination)
+                .environmentObject(store)
+                .preferredColorScheme(store.settings.appearance.colorScheme)
         }
-        .onOpenURL { url in
-            handleDeepLink(url)
+        .onReceive(NotificationCenter.default.publisher(for: ASAuthorizationAppleIDProvider.credentialRevokedNotification)) { _ in
+            store.sync.checkForRevocation()
         }
-        .onReceive(NotificationCenter.default.publisher(for: AppIntentRoute.notificationName)) { notification in
-            guard let route = notification.object as? String else { return }
-            openRoute(route)
+        .onOpenURL(perform: handleDeepLink)
+        .onReceive(NotificationCenter.default.publisher(for: AppIntentRoute.notificationName)) { _ in
+            if let route = AppIntentRoute.consumePendingRoute() { openRoute(route) }
         }
         .onAppear {
             handleLaunchRouteIfNeeded()
+            ingest()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                ingest()
+                if let route = AppIntentRoute.consumePendingRoute() { openRoute(route) }
+            }
+        }
+        .onChange(of: rows.map(\.id)) { previous, current in
+            selected.formIntersection(current)
+            if let id = previewID, !current.contains(id) {
+                previewID = current.isEmpty ? nil : current[min(previous.firstIndex(of: id) ?? 0, current.count - 1)]
+            }
+        }
+        .alert("Do It Done", isPresented: Binding(
+            get: { store.saveError != nil && sheet == nil }, set: { if !$0 { store.saveError = nil } }
+        )) {
+            if store.recoveryNeeded { Button("Retry") { store.retryLoading() } }
+            Button("OK", role: .cancel) {}
+        } message: { Text(store.saveError ?? "") }
+    }
+
+    private func taskList(sideBySide: Bool) -> some View {
+        ScrollViewReader { reader in
+            List {
+                VStack(alignment: .leading, spacing: 16) {
+                    header
+                    AccountSyncNotice(sync: store.sync)
+                    if isSearching { searchField }
+                    if store.viewMode == .today && !hideEmailSetup && !store.settings.emailIntegrationEnabled {
+                        emailPrompt
+                    }
+                }
+                .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 10, trailing: 20))
+                .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                .id("header")
+
+                if rows.isEmpty {
+                    TaskEmptyState(capture: quickCapture)
+                        .padding(.top, 36)
+                        .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                } else {
+                    ForEach(rows) { item in
+                        row(item, sideBySide: sideBySide)
+                            .listRowInsets(EdgeInsets(top: store.isCompactView ? 4 : 7, leading: 20, bottom: store.isCompactView ? 4 : 7, trailing: 20))
+                            .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                            .id(item.id)
+                    }
+                }
+            }
+            .listStyle(.plain)
+            .refreshable { await store.sync.refresh() }
+            .scrollContentBackground(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: store.viewTitle) { _, _ in reader.scrollTo("header", anchor: .top) }
+            .onChange(of: store.receipt?.id) { _, _ in
+                if let receipt = store.receipt, receipt.showsRedo, let id = receipt.focus {
+                    reader.scrollTo(id, anchor: .center)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func row(_ item: Reminder, sideBySide: Bool) -> some View {
+        ReminderCard(reminder: item, selecting: selecting, selected: selected.contains(item.id),
+                     focused: sideBySide && previewID == item.id) {
+            if selecting {
+                if !selected.insert(item.id).inserted { selected.remove(item.id) }
+            } else if sideBySide {
+                previewID = item.id
+            } else { sheet = .detail(item.id) }
+        } onSchedule: { sheet = .schedule([item.id]) }
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+            if !selecting {
+                if item.isOpen {
+                    Button(item.isPinned ? "Unpin" : "Pin", systemImage: item.isPinned ? "pin.slash" : "pin") {
+                        store.apply(.pin(!item.isPinned), to: [item.id])
+                    }.tint(.orange)
+                    Button("Complete", systemImage: "checkmark") { store.complete(item) }.tint(.green)
+                } else {
+                    Button("Restore", systemImage: "arrow.uturn.backward") { store.restore(item) }.tint(.green)
+                }
+            }
+        }
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            if !selecting && item.status != .deleted {
+                Button("Trash", systemImage: "trash", role: .destructive) { store.delete(item) }
+                if item.isOpen {
+                    if item.reviewState != .inbox {
+                        Button("Inbox", systemImage: "tray") { store.apply(.inbox, to: [item.id]) }.tint(.blue)
+                    } else if item.effectiveDueAt == nil {
+                        Button("Later", systemImage: "moon") { store.apply(.later, to: [item.id]) }.tint(.indigo)
+                    }
+                    Button("Schedule", systemImage: "calendar") { sheet = .schedule([item.id]) }.tint(.teal)
+                }
+            }
         }
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .center) {
-                Picker("View", selection: $store.viewMode) {
-                    ForEach(AppViewMode.allCases) { mode in
-                        Text(mode.title).tag(mode)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                if textSize.isAccessibilitySize {
+                    destinations
+                    Spacer()
+                } else {
+                    Picker("View", selection: Binding(get: { store.viewMode }, set: { navigate($0) })) {
+                        ForEach(mainModes) { mode in
+                            Text(mode == .inbox && store.inboxCount > 0 && store.viewMode != .inbox ? "Inbox \(store.inboxCount)" : mode.title)
+                                .tag(mode)
+                        }
                     }
+                    .pickerStyle(.segmented)
                 }
-                .pickerStyle(.segmented)
-                .frame(width: 214)
-
-                Spacer()
-
-                Button {
-                    withAnimation(.snappy) {
-                        isSearching.toggle()
-                    }
-                } label: {
-                    Image(systemName: "magnifyingglass")
-                        .font(.headline)
-                        .frame(width: 42, height: 42)
-                        .background(AppTheme.floatingButtonBackground, in: Circle())
-                }
-                .foregroundStyle(AppTheme.floatingButtonForeground)
-
                 overflowMenu
             }
-
-            Text(store.viewMode.title)
-                .font(.system(size: 34, weight: .bold, design: .rounded))
-                .frame(maxWidth: .infinity, alignment: .leading)
-
             HStack {
-                Text("\(store.visibleReminders.count) \(store.visibleReminders.count == 1 ? "reminder" : "reminders")")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 10)
-                    .frame(height: 30)
-                    .background(AppTheme.controlBackground, in: Capsule())
-
-                Spacer()
-
-                Button {
-                    sheet = .lists
+                Menu {
+                    destinationItems
                 } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "square.stack.3d.up.fill")
-                        Text("Lists")
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.caption2.weight(.bold))
+                    HStack(spacing: 7) {
+                        Text(store.viewTitle).font(AppTheme.title).lineLimit(2).minimumScaleFactor(0.75)
+                        Image(systemName: "chevron.down").font(.caption.bold())
                     }
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(AppTheme.floatingButtonForeground)
-                    .padding(.horizontal, 10)
-                    .frame(height: 30)
-                    .background(AppTheme.floatingButtonBackground, in: Capsule())
+                    .foregroundStyle(.primary)
+                }.accessibilityLabel("Browse \(store.viewTitle)")
+                Spacer(minLength: 0)
+                if selecting {
+                    Button("Done") { finishSelection() }.taskGlass()
+                } else {
+                    Button("Search", systemImage: "magnifyingglass") {
+                        withAnimation(reduceMotion ? nil : .snappy) {
+                            isSearching.toggle()
+                            if !isSearching { store.searchText = "" }
+                        }
+                    }.labelStyle(.iconOnly).buttonBorderShape(.circle).taskGlass()
+                    Button("Select tasks", systemImage: "checkmark.circle") { selecting = true }
+                        .labelStyle(.iconOnly).buttonBorderShape(.circle).taskGlass().disabled(rows.isEmpty)
                 }
             }
+            if selecting {
+                HStack {
+                    Text("\(picked.count) selected").foregroundStyle(.secondary)
+                    Spacer()
+                    Button(picked.count == rows.count ? "Clear selection" : "Select all \(rows.count)") {
+                        selected = picked.count == rows.count ? [] : Set(rows.map(\.id))
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+            } else {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 9) {
+                        Text("\(rows.count) \(rows.count == 1 ? "task" : "tasks")")
+                            .foregroundStyle(.secondary)
+                        ForEach([AppViewMode.pinned, .later]) { mode in
+                            Pill(title: store.count(mode) > 0 ? "\(mode.title) \(store.count(mode))" : mode.title,
+                                 systemImage: mode.symbol, isSelected: store.viewMode == mode, background: AppTheme.cardBackground) {
+                                navigate(mode)
+                            }
+                        }
+                        Menu {
+                            ForEach(store.lists) { list in
+                                Button("\(list.name) · \(store.count(for: list))", systemImage: list.symbolName) {
+                                    navigate(.all, list: list.id)
+                                }
+                            }
+                            Divider()
+                            Button("Filter lists", systemImage: "line.3.horizontal.decrease") { sheet = .lists }
+                        } label: {
+                            Label("Lists", systemImage: "square.stack.3d.up.fill")
+                                .labelStyle(CompactTaskLabelStyle())
+                                .padding(.horizontal, 10).frame(height: 32).background(AppTheme.cardBackground, in: Capsule())
+                        }
+                        if store.hasFilters { Button("Clear filters") { store.clearFilters() } }
+                    }.font(.caption.weight(.semibold))
+                }
+                .scrollIndicators(.hidden)
+            }
+        }
+    }
+
+    private var destinations: some View {
+        Menu("Views", systemImage: "tray.full") { destinationItems }
+    }
+
+    @ViewBuilder private var destinationItems: some View {
+        ForEach(AppViewMode.allCases) { mode in
+            Button("\(mode.title) · \(store.count(mode))", systemImage: mode.symbol) { navigate(mode) }
         }
     }
 
@@ -145,7 +267,7 @@ struct ReminderListScreen: View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-            TextField("Search reminders, notes, and subtasks", text: $store.searchText)
+            TextField("Search tasks, quotes, and lists", text: $store.searchText)
                 .textInputAutocapitalization(.never)
             if !store.searchText.isEmpty {
                 Button {
@@ -186,7 +308,7 @@ struct ReminderListScreen: View {
             .frame(height: 30)
             .background(AppTheme.primaryActionBackground, in: Capsule())
 
-            Button {} label: {
+            Button { hideEmailSetup = true } label: {
                 Image(systemName: "xmark")
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.primary)
@@ -197,71 +319,110 @@ struct ReminderListScreen: View {
         .background(AppTheme.cardBackground, in: RoundedRectangle(cornerRadius: 8))
     }
 
-    @ViewBuilder
-    private var reminderList: some View {
-        if store.visibleReminders.isEmpty {
-            emptyState
-        } else {
-            LazyVStack(spacing: store.isCompactView ? 10 : 14) {
-                ForEach(store.visibleReminders) { reminder in
-                    ReminderCard(reminder: reminder) {
-                        sheet = .detail(reminder.id)
+    private var bottomControls: some View {
+        VStack(spacing: 10) {
+            if let receipt = store.receipt { TaskReceiptBar(receipt: receipt) }
+            if selecting {
+                HStack {
+                    if store.viewMode.isArchive {
+                        Button("Restore", systemImage: "arrow.uturn.backward") { applySelection(.restore) }.taskGlass()
+                    } else {
+                        Button("Complete", systemImage: "checkmark") { applySelection(.complete) }.taskGlass()
+                        Button(picked.allSatisfy(\.isPinned) && !picked.isEmpty ? "Unpin" : "Pin", systemImage: "pin") {
+                            applySelection(.pin(!picked.allSatisfy(\.isPinned)))
+                        }.taskGlass()
                     }
+                    Spacer()
+                    Menu {
+                        DecisionMenu(tasks: picked, lists: store.lists, perform: applySelection) { sheet = .schedule(selected) }
+                    } label: { Label("Actions", systemImage: "ellipsis.circle") }
+                    .taskGlass(prominent: true)
+                }.disabled(picked.isEmpty)
+            } else {
+                HStack(spacing: 12) {
+                    Button(action: quickCapture) {
+                        Label("Quick Capture", systemImage: "tray.and.arrow.down.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .taskGlass(prominent: true)
+                    .accessibilityIdentifier("quick-capture")
+                    Spacer(minLength: 0)
+                    Button("Create by voice", systemImage: "mic.fill") { sheet = .voice }
+                        .labelStyle(.iconOnly).buttonBorderShape(.circle).taskGlass()
+                    Button("Create reminder", systemImage: "plus") { sheet = .composer }
+                        .labelStyle(.iconOnly).buttonBorderShape(.circle).taskGlass()
                 }
             }
         }
+        .controlSize(.large)
+        .frame(maxWidth: 680)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
     }
 
-    private var emptyState: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "checklist.unchecked")
-                .font(.system(size: 36, weight: .semibold))
-                .foregroundStyle(.secondary)
-            Text("Nothing needs your attention here.")
-                .font(.headline)
-            Button("Create reminder") {
-                sheet = .composer
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(AppTheme.primaryActionForeground)
-            .padding(.horizontal, 18)
-            .frame(height: 42)
-            .background(AppTheme.primaryActionBackground, in: Capsule())
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 80)
+    private func preview(_ item: Reminder) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack {
+                    Text("Task").font(.headline)
+                    Spacer()
+                    Button("Close", systemImage: "xmark") { previewID = nil }.labelStyle(.iconOnly).taskGlass()
+                }
+                Text(item.title).font(.system(.title2, design: .rounded, weight: .bold))
+                if let source = item.origin { SourceCard(origin: source) }
+                if !item.notes.isEmpty { Text(item.notes).textSelection(.enabled) }
+                if let date = item.effectiveDueAt {
+                    Label(DateText.dueLine(for: date, use24HourClock: store.settings.use24HourClock), systemImage: "calendar")
+                }
+                HStack {
+                    Button(item.isOpen ? "Edit task" : "View details") { sheet = .detail(item.id) }.taskGlass()
+                    Menu("Actions", systemImage: "ellipsis.circle") {
+                        DecisionMenu(tasks: [item], lists: store.lists, perform: { store.apply($0, to: [item.id]) }) {
+                            sheet = .schedule([item.id])
+                        }
+                    }.taskGlass()
+                }
+            }.padding(AppTheme.gutter)
+        }.background(AppTheme.elevatedBackground)
     }
 
-    private var floatingActions: some View {
-        HStack(spacing: 12) {
-            Button {
-                sheet = .voice
-            } label: {
-                Image(systemName: "mic.fill")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.floatingButtonForeground)
-                    .frame(width: 54, height: 54)
-                    .background(AppTheme.floatingButtonBackground, in: Circle())
-                    .shadow(color: .black.opacity(0.10), radius: 16, y: 8)
-            }
-            .accessibilityLabel("Create by voice")
+    private func navigate(_ mode: AppViewMode, list: UUID? = nil) {
+        finishSelection()
+        isSearching = false
+        previewID = nil
+        store.go(mode, listID: list)
+    }
 
-            Button {
-                sheet = .composer
-            } label: {
-                Image(systemName: "plus")
-                    .font(.title3.weight(.bold))
-                    .foregroundStyle(AppTheme.floatingButtonForeground)
-                    .frame(width: 58, height: 58)
-                    .background(AppTheme.floatingButtonBackground, in: Circle())
-                    .shadow(color: .black.opacity(0.12), radius: 18, y: 8)
-            }
-            .accessibilityLabel("Create reminder")
+    private func finishSelection() {
+        selecting = false
+        selected.removeAll()
+    }
+
+    private func applySelection(_ action: TaskDecision) {
+        if store.apply(action, to: Set(picked.map(\.id))) { finishSelection() }
+    }
+
+    private func quickCapture() { sheet = .capture(CaptureDraft(listID: store.currentListID)) }
+
+    private func ingest() {
+        if store.drainCaptures() > 0, sheet == nil, !selecting, !isSearching { navigate(.inbox) }
+        store.sync.start()
+    }
+
+    private func presentPendingRoute() {
+        if let route = pendingRoute {
+            pendingRoute = nil
+            openRoute(route)
         }
     }
 
     private var overflowMenu: some View {
         Menu {
+            destinations
+            Button("Undo", systemImage: "arrow.uturn.backward") { store.undo() }.disabled(!store.canUndo)
+            Button("Redo", systemImage: "arrow.uturn.forward") { store.redo() }.disabled(!store.canRedo)
             Menu("Sort", systemImage: "arrow.up.arrow.down") {
                 ForEach(SortMode.allCases) { mode in
                     Button {
@@ -288,7 +449,7 @@ struct ReminderListScreen: View {
             Button("History", systemImage: "clock.arrow.circlepath") {
                 sheet = .history
             }
-            Button("Select reminders", systemImage: "checkmark.circle") {}
+            Button("Select tasks", systemImage: "checkmark.circle") { selecting = true }.disabled(rows.isEmpty)
             Button(store.isCompactView ? "Expanded view" : "Compact view", systemImage: "slider.horizontal.3") {
                 store.isCompactView.toggle()
             }
@@ -307,6 +468,12 @@ struct ReminderListScreen: View {
     @ViewBuilder
     private func sheetView(_ destination: AppSheet) -> some View {
         switch destination {
+        case .capture(let draft):
+            QuickCaptureSheet(draft: draft)
+                .presentationDetents([.height(388), .large])
+        case .schedule(let ids):
+            ScrollView { TaskSchedulePicker(ids: ids) { finishSelection() } }
+                .presentationDetents([.large])
         case .composer:
             AddReminderSheet()
                 .environmentObject(store)
@@ -340,7 +507,12 @@ struct ReminderListScreen: View {
 
     private func handleDeepLink(_ url: URL) {
         let route = url.host ?? url.pathComponents.dropFirst().first ?? ""
-        openRoute(route)
+        if route == "capture", sheet == nil {
+            let values = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            let title = values.first { $0.name == "title" }?.value ?? ""
+            let address = TaskOrigin.webURL(values.first { $0.name == "url" }?.value)
+            sheet = .capture(CaptureDraft(title: title.limit(500), origin: address.map { TaskOrigin(app: "Link", address: $0.absoluteString) }))
+        } else { openRoute(route) }
     }
 
     private func handleLaunchRouteIfNeeded() {
@@ -363,9 +535,10 @@ struct ReminderListScreen: View {
     }
 
     private func openRoute(_ route: String) {
+        guard sheet == nil else { pendingRoute = route; return }
+        if let mode = AppViewMode(rawValue: route) { navigate(mode); return }
         switch route {
-        case "today":
-            store.viewMode = .today
+        case "capture": quickCapture()
         case "composer", "add":
             sheet = .composer
         case "voice":

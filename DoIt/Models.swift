@@ -457,6 +457,11 @@ struct Reminder: Identifiable, Codable, Equatable, Hashable {
     var updatedAt: Date = Date()
     var completedAt: Date?
     var deletedAt: Date?
+    // Optional fields keep all pre-Inbox snapshots decodable without guessing the user's intent.
+    var reviewState: ReviewState?
+    var reviewBeforePin: ReviewState?
+    var statusBeforeTrash: ReminderStatus?
+    var origin: TaskOrigin?
 
     var effectiveDueAt: Date? {
         snoozedUntil ?? dueAt
@@ -673,19 +678,31 @@ enum ReminderFilter: String, CaseIterable, Identifiable {
 }
 
 enum AppViewMode: String, CaseIterable, Identifiable {
-    case today
-    case upcoming
+    case inbox, today, upcoming, pinned, later, all, done, trash
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .today:
-            return "Today"
-        case .upcoming:
-            return "Upcoming"
+        case .all: "All active"
+        default: rawValue.capitalized
         }
     }
+
+    var symbol: String {
+        switch self {
+        case .inbox: "tray"
+        case .today: "sun.max"
+        case .upcoming: "calendar"
+        case .pinned: "pin"
+        case .later: "moon"
+        case .all: "square.stack.3d.up"
+        case .done: "checkmark.circle"
+        case .trash: "trash"
+        }
+    }
+
+    var isArchive: Bool { self == .done || self == .trash }
 }
 
 enum DurationFormatter {
