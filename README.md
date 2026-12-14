@@ -16,7 +16,9 @@ A local-first task app for iPhone, iPad and Mac. Quick Capture gives every loose
 | `Backend/` | Vercel API and Neon storage. Native sync uses its own authentication and encrypted task records, separate from REST automation and MCP. |
 | `Tests/` | Core tests, iOS UI tests and a standalone simulator share host. |
 
-The shared theme defines surface colors, spacing, card shapes and type. Common buttons use native glass on supported systems and compatible system controls on older versions. Desktop shortcut labels stay on Mac.
+The shared theme defines surface colors, spacing, card shapes and type. Common buttons use native glass on supported systems. Primary actions pair the background, label and shortcut badge for each appearance and control state, including an inactive window.
+
+On Mac, press and release **⌥⌘** for a blank draft or **⌃⌥⌘** to bring in a selection and its source. **⌘K** toggles the command palette. **⌘/** opens the [shortcut editor](GUIDE.md#make-a-shortcut-your-own). The Mac shortcut catalog supplies the recorder, keyboard commands and visible labels. Bindings stay local to the Mac. The iPhone and iPad apps share the task colors and capture model.
 
 ## Sync and privacy
 
@@ -36,7 +38,7 @@ npm ci --prefix Backend
 Scripts/test-inbox.sh
 ```
 
-The test script starts an isolated local server with synthetic credentials and verifies encrypted requests, stale revisions, account separation, local migration and Inbox behavior. It also regenerates the project.
+The test script regenerates the project and starts an isolated local server with synthetic credentials. It checks encrypted requests, stale revisions, account separation, local migration, Inbox behavior, shortcut handling and text contrast.
 
 ```bash
 xcodebuild -project DoIt.xcodeproj -scheme DoIt -configuration Debug \
@@ -52,6 +54,7 @@ For the three iPhone flows, use a disposable booted Apple silicon simulator and 
 
 ```bash
 Scripts/install-share-fixture.sh "$UDID"
+TEST_RUNNER_DOIT_SHARE_FIXTURE=1 DOIT_SHARE_FIXTURE=1 \
 xcodebuild test -project DoIt.xcodeproj -scheme DoIt -configuration Debug \
   -destination "platform=iOS Simulator,id=$UDID" -parallel-testing-enabled NO \
   -derivedDataPath build/ios

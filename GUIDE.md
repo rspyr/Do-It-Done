@@ -3,16 +3,16 @@
 ## Try one task on both devices
 
 1. Update Do It Done in TestFlight and open it on your iPhone. In **… → Settings → Device sync**, look for **Synced** and a time. Use the same iCloud Keychain on your Mac. Both apps work offline.
-2. Select a sentence in your browser on the Mac. With Do It Done running, press **Control Shift Space**. If needed, allow Do It Done in **System Settings → Privacy & Security → Accessibility**, return to the browser and try again. Review the source, give the task a short action title and press **Option Return**.
+2. Select a sentence in your browser on the Mac. With Do It Done running, press **Control Option Command** together and release all three. If needed, allow Do It Done in **System Settings → Privacy & Security → Accessibility**, return to the browser and try again. Review the source, give the task a short action title and press **Option Return**.
 3. Return to the phone, open **Inbox** and pull down. Pin the task. On the Mac, press **⌘R**, then **G** followed by **1** to see it in Pinned. If you have just made the edit, allow a moment for the phone to finish saving.
 
 ### If the two devices have not connected yet
 
 **Starting on iPhone** — Use **Continue with Apple**. Existing accounts may need one confirmation. The release apps use iCloud Keychain to share a private pairing key. On Mac, **Check iCloud Keychain** retries the handoff.
 
-**Already using a paired Mac** — If the phone still asks you to connect, first open **Settings → Device sync → Pair another device** on the Mac. On an already signed-in phone, choose **Connect with a private code → Scan code**, then **Pair and turn on sync**. This joins the existing workspace if the Keychain handoff is unavailable. Keep the code private. Anyone with it can read and edit those tasks.
+**Already using a paired Mac** — If the phone still asks you to connect, first open **Settings → General → Device sync → Pair another device** on the Mac. On an already signed-in phone, choose **Connect with a private code → Scan code**, then **Pair and turn on sync**. This joins the existing workspace if the Keychain handoff is unavailable. Keep the code private. Anyone with it can read and edit those tasks.
 
-**If both devices say Synced but show different tasks**, preserve both copies with **Settings → Transfer tasks → Export**. A device that already has a sync history will refuse a different workspace key. Avoid deleting either copy or signing out to troubleshoot.
+**If both devices say Synced but show different tasks**, preserve both copies with **Transfer tasks → Export**. Look in **Settings → General** on Mac and **… → Settings** on iPhone. A device that already has a sync history will refuse a different workspace key. Avoid deleting either copy or signing out to troubleshoot.
 
 ## Capture
 
@@ -36,16 +36,16 @@ Use **All active** to find open tasks across views. Search includes notes, subta
 
 ## Mac shortcut card
 
-Press **⌘/** for the live shortcut guide. Single letters operate on the list when you are outside a text field. In a two-key sequence, release **G** before pressing the destination key.
+These are the defaults. **⌥⌘** and **⌃⌥⌘** work on their own. Press the keys together and release them all. Typing a letter or clicking while you hold them cancels the gesture. Single letters operate on the list outside text fields. For a sequence like **G T**, release **G** before pressing **T**.
 
 | Keys | Action |
 | --- | --- |
-| ⌃⇧Space | Capture a selection from another app |
-| ⌃⇧D | Start blank from anywhere |
+| ⌥⌘ | Start blank from anywhere |
+| ⌃⌥⌘ | Capture selected text and its source |
 | ⌃⇧I | Open the capture you saved within the last six seconds |
 | ⌘N / ⇧⌘N | Quick Capture / full reminder editor |
 | ⌥Return / Esc | Save capture / cancel |
-| ⌘K / ⌘F | Find a command / search tasks |
+| ⌘K / ⌘F | Toggle the command palette / search tasks |
 | J / K or ↓ / ↑ | Move down / up |
 | X / ⌘A / Esc | Toggle selection / select visible tasks / clear |
 | Return / ⇧Return | Edit or restore / hold the reference while browsing |
@@ -57,7 +57,17 @@ Press **⌘/** for the live shortcut guide. Single letters operate on the list w
 | G D / G U / G A | Today / Upcoming / All active |
 | ⌘R | Sync now |
 
-In **Do It Done → Settings → Global shortcuts**, choose a different combination or turn one off. **⌘L** is available if you want it to take priority over the browser address bar. Quit any other app that owns it, then choose **Retry shortcuts**.
+In Quick Capture, **Return** saves from the title field. **⌥Return** or **⌘Return** also work from notes. If the date picker is open, **Return** confirms the date and **Esc** dismisses the picker. In the command palette, type immediately, use **↑** and **↓** to choose a result, then press **Return**.
+
+### Make a shortcut your own
+
+1. Press **⌘/** in Do It Done or open **Settings → Shortcuts**. Search for an action or a key.
+2. Click its shortcut or **Add shortcut**, then press your new combination. For modifier keys alone, release them to finish. The app saves valid changes immediately and updates its shortcut labels. Press **Esc** to cancel recording.
+3. Open **…** beside an action to clear it or restore its default. For Workspace, Review tasks and Go to, choose **Record two-key sequence** to set a pair such as **G** then **H** for Done.
+
+Shortcuts stay on this Mac. If a combination conflicts, the previous shortcut stays in place. macOS and common editing commands such as **⌘Q** and **⌘V** are reserved. A global shortcut such as **⌘L** takes priority over other apps, including your browser’s address bar. Quit an app that already owns a combination and choose **Retry shortcuts**.
+
+Global shortcuts made solely of modifiers need Accessibility access. Check **Settings → General → Capture privacy**. You can also assign a combination with a letter to open a blank draft without that access. Reading selected text still needs permission.
 
 ## How sync behaves
 
