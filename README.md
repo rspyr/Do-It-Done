@@ -1,43 +1,60 @@
 # Do It Done
 
-Do It Done is a native Swift reminders and tasks app with local-first storage, rich reminder settings, voice-to-reminder creation, TestFlight-ready iOS packaging, and a Vercel/Neon-ready backend for API and MCP access.
+A local-first task app for iPhone, iPad and Mac. Quick Capture gives every loose task a place to land. From Inbox, pin, schedule, file, set aside or complete one task or an entire selection. A saved quote and source link can travel with the task.
 
-## Project Structure
+[Get started and learn the shortcuts](GUIDE.md) · [TestFlight and Mac releases](TESTFLIGHT.md) · [Backend setup](Backend/README.md)
 
-- `DoIt/` - iOS SwiftUI app source.
-- `DoItWidget/` - WidgetKit extension for Home Screen and Lock Screen surfaces.
-- `Backend/` - API/MCP backend services intended for Vercel with Neon Postgres support.
-- `PRD.md` - product requirements and feature clone spec.
-- `TESTFLIGHT.md` - current App Store Connect/TestFlight build notes.
-- `project.yml` - XcodeGen project configuration.
+## Apps
 
-## Current App Status
+| Surface | What lives here |
+| --- | --- |
+| `DoIt/` | SwiftUI on iOS and iPadOS 18+. Inbox, reminder editor, voice, App Shortcuts, settings and account sign-in. |
+| `DoItMac/` | SwiftUI and AppKit on macOS 15+. Sidebar, keyboard triage, inspector, command palette, menu bar and global capture. |
+| `Shared/` | Capture, source cards, task controls, review decisions, transfer, sync and conflict resolution. Both apps use the same models, store, notification scheduler and theme from `DoIt/`. |
+| `DoItShare/` | Text and URL Share extension. The main app imports saved captures from a device-only Keychain queue. |
+| `DoItWidget/` | Home and Lock Screen widgets and launch routes. |
+| `Backend/` | Vercel API and Neon storage. Native sync uses its own authentication and encrypted task records, separate from REST automation and MCP. |
+| `Tests/` | Core tests, iOS UI tests and a standalone simulator share host. |
 
-- App Store Connect app: `Do It Done To-Dos`
-- Bundle ID: `com.aaronmakhoffman.doitdone`
-- Latest TestFlight build tracked locally: see `TESTFLIGHT.md`
-- Production API default: `https://api.doitdone.app`
+The shared theme defines surface colors, spacing, card shapes and type. Common buttons use native glass on supported systems and compatible system controls on older versions. Desktop shortcut labels stay on Mac.
 
-## Local Build
+## Sync and privacy
 
-Generate the Xcode project after changing `project.yml`:
+Release apps use [api.doitdone.app](https://api.doitdone.app/v1/health). Apple sign-in starts on iPhone or iPad. Signed-in users have automatic sync by default, with a per-device opt-out. A device using an older session may require one Apple confirmation. The Mac can receive a key via iCloud Keychain or a private code. Only the release app targets have the shared sync entitlement. Mac QA has its own bundle identifier, storage and keychain.
+
+The first sync combines local tasks with the remote copy. A checkpoint protects in-flight edits and makes offline changes mergeable. Concurrent changes to the same task are reviewable in Device sync. A device keeps its tasks if a request fails. Settings, API credentials and external calendar event IDs stay local. The service can derive Apple account keys. Keep the server secret stable and restrict access to it.
+
+Sync runs after committed changes, when returning to the app, or on request. Foreground checks coalesce for 15 seconds and edits settle for 800 milliseconds. There is no idle polling job. A second window left in the foreground can be refreshed manually.
+
+## Development
+
+Use Xcode 26 or later, XcodeGen and a current Node installation. Regenerate the checked-in project after editing `project.yml`.
 
 ```bash
 xcodegen generate
+npm ci --prefix Backend
+Scripts/test-inbox.sh
 ```
 
-Build the simulator app:
+The test script starts an isolated local server with synthetic credentials and verifies encrypted requests, stale revisions, account separation, local migration and Inbox behavior. It also regenerates the project.
 
 ```bash
-xcodebuild -project DoIt.xcodeproj -scheme DoIt -configuration Debug -sdk iphonesimulator build
+xcodebuild -project DoIt.xcodeproj -scheme DoIt -configuration Debug \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios build
+
+xcodebuild -project DoIt.xcodeproj -scheme DoItMac -configuration Debug \
+  -destination 'platform=macOS,arch=arm64' -derivedDataPath build/mac build
 ```
 
-Build a local `.app` into the workspace `build` folder:
+The Mac debug product is `build/mac/Build/Products/Debug/Do It Done QA.app`. The Mac schemes use a stable Developer ID Application identity to preserve Keychain access across builds. Use the release signing and distribution steps in [the release record](TESTFLIGHT.md) for a personal install.
+
+For the three iPhone flows, use a disposable booted Apple silicon simulator and set `UDID` to its identifier. The fixture supplies synthetic links and text through the native Share sheet.
 
 ```bash
-xcodebuild -project DoIt.xcodeproj -scheme DoIt -configuration Debug -sdk iphonesimulator -derivedDataPath build/DerivedData SYMROOT=build build
+Scripts/install-share-fixture.sh "$UDID"
+xcodebuild test -project DoIt.xcodeproj -scheme DoIt -configuration Debug \
+  -destination "platform=iOS Simulator,id=$UDID" -parallel-testing-enabled NO \
+  -derivedDataPath build/ios
 ```
 
-## Backend
-
-See `Backend/README.md` for API, MCP, Neon, and Vercel notes.
+Use the [backend guide](Backend/README.md) for local REST, MCP, Apple sessions and deployment. Temporary exports, archives, credentials and private research stay outside source control.
