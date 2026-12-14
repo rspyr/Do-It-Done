@@ -1,2 +1,5 @@
 .vercel
 .env*.local
+
+# Private device sync snapshots
+/data/device-sync*.json*

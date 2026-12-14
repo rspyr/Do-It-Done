@@ -21,7 +21,17 @@ DOIT_API_TOKEN="your-api-key" npm run api
 
 The API runs at `http://127.0.0.1:8787` by default and stores data in `Backend/data/store.json`.
 
-Set `DOIT_API_TOKEN` to require `Authorization: Bearer <token>` for every route except `/v1/health`.
+Set `DOIT_API_TOKEN` to protect automation and MCP routes. Health is public. Device routes use independent credentials.
+
+## Native device sync
+
+The iPhone and Mac share encrypted task snapshots at `/v1/device-sync`. They never upload account settings, API credentials or calendar event IDs. Each successful write requires the current revision. An outdated client receives HTTP 409, merges with the newest snapshot and retries. Unchanged reads return only a revision. There is no scheduled poll, background worker or permanent database connection.
+
+- `POST /v1/device-session` accepts a fresh Apple identity token for the iPhone app and the original random nonce. The server verifies Apple’s signature, issuer, audience, timing and nonce before deriving a stable account-specific key. The device stores this key in Keychain. The server can derive account keys, so this is not a zero-knowledge system.
+- `DOIT_SYNC_ACCOUNT_SECRET` is a private 32-byte random server key encoded as lowercase hexadecimal. Keep it stable. Replacing it without migration would split workspaces. Never include it in builds, logs or client configuration.
+- A separately provisioned personal installation can use `DOIT_SYNC_BEARER`, a derived verifier for just that installation. Its workspace is independent of every Apple account credential. It cannot read other users’ tasks.
+- Requests without a valid device credential fail before Neon is contacted. The single-row update uses a conditional SQL write in `do_it_device_sync`. The server keys rows from the authenticated credential. No client can select a workspace by providing an email, owner ID or Apple user ID.
+- Run `node --test tests/*.test.mjs` inside Backend for isolated API tests. Local snapshots use an explicitly disposable directory in the test suite. The hosted API requires persistent storage.
 
 ## Deploy On Vercel With Neon
 
@@ -122,7 +132,7 @@ The endpoint receives `{ text, context, contract }` and should return one comman
 
 This backend intentionally does not fake Apple or Google privileges. Production still needs:
 
-- Apple Sign in / iCloud identity setup.
+- An Apple email relay configuration if transactional emails are enabled.
 - On-device AlarmKit authorization and alarm delivery testing for urgent reminder behavior.
 - Notification authorization and Critical Alerts entitlement only if the product qualifies.
 - Google OAuth credentials for Calendar and Gmail sync.

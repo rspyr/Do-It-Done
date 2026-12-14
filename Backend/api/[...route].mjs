@@ -1,3 +1,4 @@
+import { handleDeviceSync } from "../lib/device-sync.mjs";
 import {
   applyInterpretedAction,
   completeReminder,
@@ -31,6 +32,9 @@ export default async function handler(request, response) {
 
     const url = new URL(request.url, `https://${request.headers.host || "api.doitdone.app"}`);
     const pathname = normalizePath(url.pathname);
+    if (["/v1/device-sync", "/v1/device-session"].includes(pathname)) {
+      return await handleDeviceSync(request, response, pathname);
+    }
     const route = pathname.split("/").filter(Boolean);
     const body = await readJSON(request);
     const query = Object.fromEntries(url.searchParams.entries());

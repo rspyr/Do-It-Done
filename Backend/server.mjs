@@ -1,3 +1,4 @@
+import { handleDeviceSync } from "./lib/device-sync.mjs";
 import http from "node:http";
 import {
   applyInterpretedAction,
@@ -32,6 +33,9 @@ const server = http.createServer(async (request, response) => {
     }
 
     const url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
+    if (["/v1/device-sync", "/v1/device-session"].includes(url.pathname)) {
+      return await handleDeviceSync(request, response, url.pathname);
+    }
     if (!isPublicRoute(url) && !isAuthorized(request)) {
       return send(response, 401, { error: "Unauthorized. Set Authorization: Bearer <DOIT_API_TOKEN>." });
     }

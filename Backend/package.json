@@ -8,6 +8,7 @@
     "mcp": "node mcp-server.mjs"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.1.0"
+    "@neondatabase/serverless": "^1.1.0",
+    "jose": "6.3.1"
   }
 }
